@@ -1,10 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import type { AnalysisResult } from './analyze-document'
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
-
 const COMPLIANCE_PROMPT = `You are a compliance auditor AI. Analyze the following document for compliance risks and provide a detailed assessment.
 
 Your analysis should identify:
@@ -41,20 +37,24 @@ Document to analyze:
 `
 
 export async function analyzeWithAnthropic(content: string): Promise<AnalysisResult> {
+  const client = new Anthropic({
+    apiKey: process.env.ANTHROPIC_API_KEY,
+  })
+
   try {
-    const response = await anthropic.messages.create({
-      model: 'claude-3-sonnet-20240229',
-      max_tokens: 4000,
+    const message = await client.messages.create({
+      model: 'claude-3-5-sonnet-20241022',
+      max_tokens: 4096,
       messages: [
         {
           role: 'user',
-          content: COMPLIANCE_PROMPT + content.slice(0, 50000), // Limit content length
+          content: COMPLIANCE_PROMPT + content.slice(0, 50000),
         },
       ],
     })
 
-    const textBlock = response.content.find((block) => block.type === 'text')
-    if (!textBlock || textBlock.type !== 'text') {
+    const textBlock = message.content.find((block): block is Anthropic.TextBlock => block.type === 'text')
+    if (!textBlock) {
       throw new Error('No text response from Anthropic')
     }
 

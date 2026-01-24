@@ -15,7 +15,7 @@
     "@supabase/supabase-js": "^2.39.0",
     "@supabase/ssr": "^0.1.0",
     "openai": "^4.20.0",
-    "@anthropic-ai/sdk": "^0.10.0",
+    "@anthropic-ai/sdk": "^0.32.0",
     "pdf-parse": "^1.1.1",
     "mammoth": "^1.6.0",
     "react-dropzone": "^14.2.3",
