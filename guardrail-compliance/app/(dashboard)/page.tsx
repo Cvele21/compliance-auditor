@@ -2,10 +2,8 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { 
   getComplianceHealthMetrics, 
-  getRecentAuditActivity, 
   getDocuments
 } from '@/lib/dal'
-import { formatAuditAction } from '@/lib/dal/audit'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { RiskBadge, getRiskLevelFromScore } from '@/components/risk-badge'
 import { UploadDropzone } from '@/components/upload/dropzone'
+import { RealtimeConnectionStatus, RealtimeAuditFeed } from '@/components/realtime-dashboard'
 import { cn } from '@/lib/utils'
 import { 
   Shield, 
@@ -309,140 +308,6 @@ async function RiskSummarySection() {
 }
 
 // ============================================================================
-// Real-time Audit Feed Section
-// ============================================================================
-
-async function AuditFeedSection() {
-  const result = await getRecentAuditActivity(8)
-  
-  if (!result.success || !result.data || result.data.length === 0) {
-    return (
-      <Card className={cn(glassCard, 'col-span-full')}>
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-[#003087]/10 flex items-center justify-center">
-              <Activity className="h-4 w-4 text-[#003087]" />
-            </div>
-            <div>
-              <CardTitle className="text-lg">Real-time Audit Feed</CardTitle>
-              <CardDescription>NIST 800-171 compliant activity log</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8 text-muted-foreground">
-            <Activity className="h-12 w-12 mx-auto mb-3 opacity-50" />
-            <p>No activity recorded yet</p>
-            <p className="text-sm">Upload a document to start logging</p>
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  const getActionColor = (action: string): string => {
-    if (action.includes('FAILED') || action.includes('DELETE')) return 'text-[#C8102E]'
-    if (action.includes('COMPLETE') || action.includes('LOGIN')) return 'text-green-600'
-    if (action.includes('START') || action.includes('UPLOAD')) return 'text-[#003087]'
-    return 'text-muted-foreground'
-  }
-
-  const getActionIcon = (action: string) => {
-    if (action.includes('UPLOAD')) return <FileText className="h-4 w-4" />
-    if (action.includes('ANALYSIS')) return <Sparkles className="h-4 w-4" />
-    if (action.includes('LOGIN') || action.includes('LOGOUT')) return <Shield className="h-4 w-4" />
-    if (action.includes('DELETE')) return <AlertTriangle className="h-4 w-4" />
-    return <Activity className="h-4 w-4" />
-  }
-
-  return (
-    <Card className={cn(glassCard, 'col-span-full')}>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-[#003087]/10 flex items-center justify-center">
-              <Activity className="h-4 w-4 text-[#003087]" />
-            </div>
-            <div>
-              <CardTitle className="text-lg">Real-time Audit Feed</CardTitle>
-              <CardDescription>NIST 800-171 compliant • Tamper-proof logging</CardDescription>
-            </div>
-          </div>
-          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-            <div className="h-2 w-2 rounded-full bg-green-500 mr-2 animate-pulse" />
-            Live
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b text-sm text-muted-foreground">
-                <th className="text-left font-medium py-2 px-3">Action</th>
-                <th className="text-left font-medium py-2 px-3">Resource</th>
-                <th className="text-left font-medium py-2 px-3 hidden sm:table-cell">Details</th>
-                <th className="text-right font-medium py-2 px-3">Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.data.map((log, index) => (
-                <tr 
-                  key={log.id} 
-                  className={cn(
-                    'text-sm hover:bg-white/50 dark:hover:bg-slate-800/50 transition-colors',
-                    index !== result.data!.length - 1 && 'border-b border-muted/50'
-                  )}
-                >
-                  <td className="py-3 px-3">
-                    <div className={cn('flex items-center gap-2 font-medium', getActionColor(log.action))}>
-                      {getActionIcon(log.action)}
-                      <span className="hidden md:inline">{formatAuditAction(log.action)}</span>
-                      <span className="md:hidden">{log.action.split('_').pop()}</span>
-                    </div>
-                  </td>
-                  <td className="py-3 px-3">
-                    <Badge variant="outline" className="font-normal">
-                      {log.resource_type}
-                    </Badge>
-                  </td>
-                  <td className="py-3 px-3 hidden sm:table-cell">
-                    <span className="text-muted-foreground text-xs truncate max-w-[200px] block">
-                      {log.details && typeof log.details === 'object' && 'fileName' in log.details
-                        ? (log.details as { fileName: string }).fileName
-                        : log.resource_id?.slice(0, 8) + '...' || '-'
-                      }
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 text-right">
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">
-                      {new Date(log.created_at).toLocaleTimeString()}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        
-        <div className="mt-4 pt-4 border-t flex items-center justify-between">
-          <span className="text-xs text-muted-foreground flex items-center gap-1">
-            <Shield className="h-3 w-3" />
-            Insert-only protected • Cannot be modified or deleted
-          </span>
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/audit-log">
-              View Full Log
-              <ArrowRight className="h-4 w-4 ml-1" />
-            </Link>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
-// ============================================================================
 // Quick Stats
 // ============================================================================
 
@@ -531,6 +396,47 @@ async function QuickStats() {
 }
 
 // ============================================================================
+// Real-time Audit Feed (Client Component Wrapper)
+// ============================================================================
+
+function RealtimeAuditSection() {
+  return (
+    <Card className={cn(glassCard, 'col-span-full')}>
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-lg bg-[#003087]/10 flex items-center justify-center">
+              <Activity className="h-4 w-4 text-[#003087]" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">Real-time Audit Feed</CardTitle>
+              <CardDescription>NIST 800-171 compliant • Tamper-proof • Live updates</CardDescription>
+            </div>
+          </div>
+          <RealtimeConnectionStatus />
+        </div>
+      </CardHeader>
+      <CardContent>
+        <RealtimeAuditFeed limit={8} />
+        
+        <div className="mt-4 pt-4 border-t flex items-center justify-between">
+          <span className="text-xs text-muted-foreground flex items-center gap-1">
+            <Shield className="h-3 w-3" />
+            Insert-only protected • Cannot be modified or deleted
+          </span>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/audit-log">
+              View Full Log
+              <ArrowRight className="h-4 w-4 ml-1" />
+            </Link>
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+// ============================================================================
 // Main Dashboard Page
 // ============================================================================
 
@@ -545,10 +451,13 @@ export default function DashboardPage() {
             Monitor your organization&apos;s security posture in real-time
           </p>
         </div>
-        <Badge variant="outline" className="w-fit bg-[#003087]/5 text-[#003087] border-[#003087]/20">
-          <Shield className="h-3 w-3 mr-1" />
-          NIST 800-171 Mode
-        </Badge>
+        <div className="flex items-center gap-3">
+          <RealtimeConnectionStatus />
+          <Badge variant="outline" className="w-fit bg-[#003087]/5 text-[#003087] border-[#003087]/20">
+            <Shield className="h-3 w-3 mr-1" />
+            NIST 800-171 Mode
+          </Badge>
+        </div>
       </div>
 
       {/* Quick Stats */}
@@ -581,10 +490,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Audit Feed - Full Width */}
-      <Suspense fallback={<LoadingCard />}>
-        <AuditFeedSection />
-      </Suspense>
+      {/* Audit Feed - Full Width with Real-time Updates */}
+      <RealtimeAuditSection />
     </div>
   )
 }

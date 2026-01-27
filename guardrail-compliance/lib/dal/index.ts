@@ -34,15 +34,36 @@ export {
   getFindingsByCategory
 } from './analyses'
 
-// Audit log operations (INSERT-ONLY for NIST 800-171 compliance)
+// Audit log operations (INSERT-ONLY for NIST 800-171 & CMMC Level 2 compliance)
 export {
+  // Core logging functions
+  logCMMCAuditEvent,
   logAuditEvent,
   logSystemAuditEvent,
+  
+  // Convenience functions
+  logDocumentUpload,
+  logAnalysisStart,
+  logAnalysisComplete,
+  logAnalysisFailure,
+  logReportExport,
+  
+  // Query functions
   getAuditLogs,
   getRecentAuditActivity,
   getAuditStats,
-  formatAuditAction
+  
+  // Display helpers
+  formatAuditAction,
+  getRiskLevelColor,
+  isFailureAction,
+  
+  // Constants
+  AUDIT_ACTIONS,
+  RESOURCE_TYPES,
+  RISK_LEVELS
 } from './audit'
+export type { AuditActionType, RiskLevelType, CMMCAuditEventParams } from './audit'
 
 // User operations
 export {

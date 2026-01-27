@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { RiskBadge } from '@/components/risk-badge'
+import { AnalysisFailedCard } from '@/components/analysis-failed-card'
 import { 
   FileText, 
   ArrowLeft, 
@@ -267,14 +268,14 @@ async function DocumentDetail({ documentId }: { documentId: string }) {
               </>
             )}
             {document.status === 'failed' && (
-              <>
-                <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-[#C8102E]" />
-                <h3 className="text-lg font-semibold mb-2">Analysis Failed</h3>
-                <p className="text-muted-foreground mb-4">
-                  There was an error analyzing this document.
-                </p>
-                <ReanalyzeButton documentId={documentId} label="Retry Analysis" />
-              </>
+              <div className="text-left max-w-2xl mx-auto">
+                <AnalysisFailedCard
+                  documentId={documentId}
+                  documentName={document.file_name}
+                  errorMessage="There was an error analyzing this document. This may be due to an API issue or an unsupported file format."
+                  framework="NIST_800_171"
+                />
+              </div>
             )}
           </CardContent>
         </Card>
