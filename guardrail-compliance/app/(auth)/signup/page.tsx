@@ -1,6 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+/**
+ * Sign Up Page
+ * 
+ * NIST 800-171 Controls:
+ * - Control 3.5.7: Enforce minimum password complexity
+ * - Control 3.5.8: Prohibit password reuse (handled by Supabase)
+ * 
+ * Uses lib/auth/password-policy.ts for NIST-compliant validation
+ */
+
+import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -8,7 +18,24 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Shield, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react'
+import { Progress } from '@/components/ui/progress'
+import { 
+  Shield, 
+  AlertCircle, 
+  Loader2, 
+  CheckCircle2, 
+  XCircle,
+  Eye,
+  EyeOff,
+  Info
+} from 'lucide-react'
+import { 
+  validatePassword, 
+  getStrengthColor, 
+  getStrengthLabel,
+  MIN_PASSWORD_LENGTH,
+  type PasswordValidationResult 
+} from '@/lib/auth/password-policy'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -17,28 +44,30 @@ export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [touched, setTouched] = useState(false)
 
-  const validatePassword = (pwd: string): string | null => {
-    if (pwd.length < 8) {
-      return 'Password must be at least 8 characters long'
+  // Real-time password validation
+  const passwordValidation: PasswordValidationResult = useMemo(() => {
+    if (!password) {
+      return {
+        isValid: false,
+        score: 0,
+        entropy: 0,
+        errors: [],
+        warnings: [],
+        strength: 'very_weak' as const
+      }
     }
-    if (!/[A-Z]/.test(pwd)) {
-      return 'Password must contain at least one uppercase letter'
-    }
-    if (!/[a-z]/.test(pwd)) {
-      return 'Password must contain at least one lowercase letter'
-    }
-    if (!/[0-9]/.test(pwd)) {
-      return 'Password must contain at least one number'
-    }
-    if (!/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) {
-      return 'Password must contain at least one special character'
-    }
-    return null
-  }
+    return validatePassword(password, email)
+  }, [password, email])
+
+  // Check if passwords match
+  const passwordsMatch = password === confirmPassword && confirmPassword.length > 0
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -52,10 +81,10 @@ export default function SignupPage() {
       return
     }
 
-    // Validate password strength
-    const passwordError = validatePassword(password)
-    if (passwordError) {
-      setError(passwordError)
+    // Validate password using NIST-compliant policy
+    if (!passwordValidation.isValid) {
+      const firstError = passwordValidation.errors[0]
+      setError(firstError?.message || 'Password does not meet security requirements')
       setLoading(false)
       return
     }
@@ -86,6 +115,13 @@ export default function SignupPage() {
       setLoading(false)
     }
   }
+
+  // Mark password as touched when user starts typing
+  useEffect(() => {
+    if (password.length > 0 && !touched) {
+      setTouched(true)
+    }
+  }, [password, touched])
 
   if (success) {
     return (
@@ -174,33 +210,135 @@ export default function SignupPage() {
             
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Create a strong password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={loading}
-                className="border-2 focus:border-[#003087]"
-              />
-              <p className="text-xs text-muted-foreground">
-                Must be 8+ characters with uppercase, lowercase, number, and special character
-              </p>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Create a strong password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                  className="border-2 focus:border-[#003087] pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              
+              {/* Password Strength Indicator */}
+              {touched && password.length > 0 && (
+                <div className="space-y-2 mt-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Password Strength:</span>
+                    <span 
+                      className="font-medium"
+                      style={{ color: getStrengthColor(passwordValidation.strength) }}
+                    >
+                      {getStrengthLabel(passwordValidation.strength)}
+                    </span>
+                  </div>
+                  <Progress 
+                    value={passwordValidation.score} 
+                    className="h-2"
+                    style={{ 
+                      ['--progress-color' as string]: getStrengthColor(passwordValidation.strength) 
+                    }}
+                  />
+                  <div className="text-xs text-muted-foreground">
+                    Entropy: {passwordValidation.entropy} bits
+                  </div>
+                </div>
+              )}
+              
+              {/* Password Requirements */}
+              <div className="space-y-1 mt-2">
+                <PasswordRequirement 
+                  met={password.length >= MIN_PASSWORD_LENGTH} 
+                  text={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                  touched={touched}
+                />
+                <PasswordRequirement 
+                  met={/[a-z]/.test(password)} 
+                  text="One lowercase letter"
+                  touched={touched}
+                />
+                <PasswordRequirement 
+                  met={/[A-Z]/.test(password)} 
+                  text="One uppercase letter"
+                  touched={touched}
+                />
+                <PasswordRequirement 
+                  met={/[0-9]/.test(password)} 
+                  text="One number"
+                  touched={touched}
+                />
+                <PasswordRequirement 
+                  met={/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(password)} 
+                  text="One special character"
+                  touched={touched}
+                />
+              </div>
+              
+              {/* Warnings */}
+              {touched && passwordValidation.warnings.length > 0 && (
+                <div className="mt-2 space-y-1">
+                  {passwordValidation.warnings.map((warning, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs text-yellow-600">
+                      <Info className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                      <span>{warning.message}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             
             <div className="space-y-2">
               <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                disabled={loading}
-                className="border-2 focus:border-[#003087]"
-              />
+              <div className="relative">
+                <Input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  placeholder="Confirm your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                  className={`border-2 focus:border-[#003087] pr-10 ${
+                    confirmPassword.length > 0 
+                      ? passwordsMatch 
+                        ? 'border-green-500' 
+                        : 'border-red-500'
+                      : ''
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {confirmPassword.length > 0 && (
+                <div className={`flex items-center gap-1 text-xs ${passwordsMatch ? 'text-green-600' : 'text-red-500'}`}>
+                  {passwordsMatch ? (
+                    <>
+                      <CheckCircle2 className="h-3 w-3" />
+                      <span>Passwords match</span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-3 w-3" />
+                      <span>Passwords do not match</span>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </CardContent>
           
@@ -208,7 +346,7 @@ export default function SignupPage() {
             <Button 
               type="submit" 
               className="w-full bg-[#003087] hover:bg-[#003087]/90"
-              disabled={loading}
+              disabled={loading || !passwordValidation.isValid || !passwordsMatch}
             >
               {loading ? (
                 <>
@@ -234,12 +372,43 @@ export default function SignupPage() {
       </Card>
       
       {/* Security Notice */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground text-center max-w-md">
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 text-xs text-muted-foreground text-center max-w-md px-4">
         <p>
-          This is a U.S. Government compliant system. Unauthorized access is prohibited.
-          All activities are logged and monitored.
+          <Shield className="h-3 w-3 inline mr-1" />
+          NIST 800-171 compliant password policy enforced. All activities are logged.
         </p>
       </div>
+    </div>
+  )
+}
+
+// Password requirement indicator component
+function PasswordRequirement({ 
+  met, 
+  text, 
+  touched 
+}: { 
+  met: boolean
+  text: string
+  touched: boolean 
+}) {
+  if (!touched) {
+    return (
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="h-3 w-3 rounded-full border border-muted-foreground/50" />
+        <span>{text}</span>
+      </div>
+    )
+  }
+
+  return (
+    <div className={`flex items-center gap-2 text-xs ${met ? 'text-green-600' : 'text-red-500'}`}>
+      {met ? (
+        <CheckCircle2 className="h-3 w-3" />
+      ) : (
+        <XCircle className="h-3 w-3" />
+      )}
+      <span>{text}</span>
     </div>
   )
 }
