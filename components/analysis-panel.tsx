@@ -147,7 +147,7 @@ function RiskFlagCard({ flag }: { flag: RiskFlag }) {
           <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
           <div>
             <p className="text-xs text-muted-foreground mb-1">Location in document:</p>
-            <p className="text-sm text-slate-700 italic">"{flag.location}"</p>
+            <p className="text-sm text-slate-700 italic">&ldquo;{flag.location}&rdquo;</p>
           </div>
         </div>
       )}

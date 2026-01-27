@@ -18,27 +18,27 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // Enterprise Blue Theme
+        // U.S. Coast Guard Blue Theme - CMMC Compliant
         primary: {
-          DEFAULT: "#1e40af",
+          DEFAULT: "#003087",  // Coast Guard Blue
           foreground: "#ffffff",
-          50: "#eff6ff",
-          100: "#dbeafe",
-          200: "#bfdbfe",
-          300: "#93c5fd",
-          400: "#60a5fa",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          800: "#1e40af",
-          900: "#1e3a8a",
+          50: "#e6f0ff",
+          100: "#b3d1ff",
+          200: "#80b3ff",
+          300: "#4d94ff",
+          400: "#1a75ff",
+          500: "#0056e6",
+          600: "#0044b3",
+          700: "#003087",  // Coast Guard Blue
+          800: "#002366",
+          900: "#001744",
         },
         secondary: {
-          DEFAULT: "#3b82f6",
+          DEFAULT: "#0056b3",  // Lighter Coast Guard Blue
           foreground: "#ffffff",
         },
         accent: {
-          DEFAULT: "#0ea5e9",
+          DEFAULT: "#c8102e",  // Coast Guard Red for accents
           foreground: "#ffffff",
         },
         background: "#f8fafc",
@@ -56,18 +56,25 @@ const config: Config = {
           foreground: "#64748b",
         },
         destructive: {
-          DEFAULT: "#ef4444",
+          DEFAULT: "#c8102e",  // Coast Guard Red
           foreground: "#ffffff",
         },
         border: "#e2e8f0",
         input: "#e2e8f0",
-        ring: "#1e40af",
-        // Risk level colors
+        ring: "#003087",  // Coast Guard Blue
+        // Risk level colors - NIST compliant visual indicators
         risk: {
-          low: "#22c55e",
-          medium: "#eab308",
-          high: "#f97316",
-          critical: "#ef4444",
+          low: "#22c55e",      // Green - Compliant
+          medium: "#eab308",   // Yellow - Attention needed
+          high: "#f97316",     // Orange - High priority
+          critical: "#c8102e", // Red - Critical/Immediate action
+        },
+        // Additional Coast Guard colors
+        coastguard: {
+          blue: "#003087",
+          red: "#c8102e",
+          gold: "#ffc72c",
+          white: "#ffffff",
         },
       },
       borderRadius: {

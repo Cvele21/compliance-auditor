@@ -4,6 +4,10 @@ export type DocumentStatus = 'pending' | 'analyzing' | 'completed' | 'failed'
 
 export type AIProvider = 'openai' | 'anthropic'
 
+export type AuditAction = 'upload' | 'analyze' | 'view' | 'delete' | 'download' | 'settings_change' | 'login' | 'logout'
+
+export type AuditResourceType = 'document' | 'analysis' | 'settings' | 'auth'
+
 export interface Document {
   id: string
   user_id: string
@@ -38,6 +42,19 @@ export interface RiskFlag {
   created_at: string
 }
 
+export interface AuditLog {
+  id: string
+  user_id: string
+  action: AuditAction
+  resource_type: AuditResourceType
+  resource_id: string | null
+  resource_name: string | null
+  ip_address: string | null
+  user_agent: string | null
+  metadata: Record<string, unknown>
+  created_at: string
+}
+
 export interface DocumentWithAnalysis extends Document {
   analyses?: Analysis[]
 }
@@ -60,4 +77,11 @@ export interface AnalysisResponse {
 
 export interface UserSettings {
   preferred_ai_provider: AIProvider
+}
+
+export interface AuditSummary {
+  totalEvents: number
+  eventsByAction: Record<string, number>
+  eventsByResourceType: Record<string, number>
+  recentActivity: AuditLog[]
 }

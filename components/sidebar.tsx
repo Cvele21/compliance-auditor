@@ -9,7 +9,8 @@ import {
   FileText, 
   Upload, 
   Settings,
-  FolderOpen
+  FolderOpen,
+  Shield
 } from 'lucide-react'
 
 const sidebarLinks = [
@@ -27,6 +28,11 @@ const sidebarLinks = [
     title: 'Upload',
     href: '/upload',
     icon: Upload,
+  },
+  {
+    title: 'Audit Log',
+    href: '/audit-log',
+    icon: Shield,
   },
   {
     title: 'Settings',
