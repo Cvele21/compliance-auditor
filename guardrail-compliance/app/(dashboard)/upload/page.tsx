@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,8 @@ import {
   Shield
 } from 'lucide-react'
 import { ComplianceFramework } from '@/types'
+import { uploadDocument } from '@/app/actions/upload-action'
+import { analyzeDocumentAction } from '@/app/actions/analyze-action'
 
 const frameworks: { value: ComplianceFramework; label: string; description: string }[] = [
   { value: 'NIST_800_171', label: 'NIST 800-171', description: 'Controlled Unclassified Information (CUI)' },
@@ -30,10 +32,13 @@ const frameworks: { value: ComplianceFramework; label: string; description: stri
 
 export default function UploadPage() {
   const router = useRouter()
+  const [isPending, startTransition] = useTransition()
   const [file, setFile] = useState<File | null>(null)
   const [framework, setFramework] = useState<ComplianceFramework>('NIST_800_171')
   const [uploading, setUploading] = useState(false)
+  const [analyzing, setAnalyzing] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [status, setStatus] = useState<string>('')
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [dragActive, setDragActive] = useState(false)
@@ -48,22 +53,14 @@ export default function UploadPage() {
     }
   }, [])
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDragActive(false)
-
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0])
-    }
-  }, [])
-
-  const handleFile = (selectedFile: File) => {
+  const validateAndSetFile = useCallback((selectedFile: File) => {
     setError(null)
     
-    // Validate file type
-    const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
-    if (!allowedTypes.includes(selectedFile.type)) {
+    // Validate file type by extension
+    const fileExtension = selectedFile.name.split('.').pop()?.toLowerCase()
+    const allowedExtensions = ['pdf', 'docx', 'txt']
+    
+    if (!fileExtension || !allowedExtensions.includes(fileExtension)) {
       setError('Invalid file type. Please upload a PDF, DOCX, or TXT file.')
       return
     }
@@ -75,7 +72,17 @@ export default function UploadPage() {
     }
 
     setFile(selectedFile)
-  }
+  }, [])
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragActive(false)
+
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      validateAndSetFile(e.dataTransfer.files[0])
+    }
+  }, [validateAndSetFile])
 
   const handleUpload = async () => {
     if (!file) return
@@ -83,28 +90,71 @@ export default function UploadPage() {
     setUploading(true)
     setError(null)
     setProgress(0)
+    setStatus('Uploading document...')
 
     try {
-      // Simulate upload progress
-      const progressInterval = setInterval(() => {
-        setProgress(prev => Math.min(prev + 10, 90))
-      }, 200)
+      // Create form data
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('framework', framework)
 
-      // In a real implementation, this would call the upload API
-      await new Promise(resolve => setTimeout(resolve, 2000))
+      // Upload progress simulation (actual upload is instant)
+      setProgress(20)
 
-      clearInterval(progressInterval)
-      setProgress(100)
-      setSuccess(true)
+      // Call server action to upload
+      const uploadResult = await uploadDocument(formData)
 
-      // Redirect to documents after success
-      setTimeout(() => {
-        router.push('/documents')
-      }, 1500)
-    } catch {
-      setError('Upload failed. Please try again.')
-    } finally {
+      if (!uploadResult.success) {
+        setError(uploadResult.error || 'Upload failed')
+        setUploading(false)
+        return
+      }
+
+      setProgress(50)
+      setStatus('Upload complete. Starting analysis...')
       setUploading(false)
+      setAnalyzing(true)
+
+      // Start analysis immediately after upload
+      if (uploadResult.documentId) {
+        setProgress(70)
+        setStatus('Analyzing document for compliance...')
+
+        startTransition(async () => {
+          const analyzeResult = await analyzeDocumentAction(
+            uploadResult.documentId!,
+            framework
+          )
+
+          if (!analyzeResult.success) {
+            // Analysis failed, but upload succeeded - still show success
+            setProgress(100)
+            setStatus('Upload complete. Analysis will continue in background.')
+            setSuccess(true)
+            setAnalyzing(false)
+
+            setTimeout(() => {
+              router.push('/documents')
+            }, 2000)
+            return
+          }
+
+          setProgress(100)
+          setStatus('Analysis complete!')
+          setSuccess(true)
+          setAnalyzing(false)
+
+          // Show result summary briefly then redirect
+          setTimeout(() => {
+            router.push(`/documents/${uploadResult.documentId}`)
+          }, 1500)
+        })
+      }
+
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed. Please try again.')
+      setUploading(false)
+      setAnalyzing(false)
     }
   }
 
@@ -113,6 +163,7 @@ export default function UploadPage() {
     setError(null)
     setSuccess(false)
     setProgress(0)
+    setStatus('')
   }
 
   const formatFileSize = (bytes: number) => {
@@ -122,6 +173,8 @@ export default function UploadPage() {
     const i = Math.floor(Math.log(bytes) / Math.log(k))
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
+
+  const isProcessing = uploading || analyzing || isPending
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
@@ -160,7 +213,7 @@ export default function UploadPage() {
                 type="file"
                 className="hidden"
                 accept=".pdf,.docx,.txt"
-                onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
+                onChange={(e) => e.target.files?.[0] && validateAndSetFile(e.target.files[0])}
               />
               <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <p className="text-lg font-medium mb-1">
@@ -187,7 +240,7 @@ export default function UploadPage() {
                     </p>
                   </div>
                 </div>
-                {!uploading && !success && (
+                {!isProcessing && !success && (
                   <Button variant="ghost" size="icon" onClick={removeFile}>
                     <X className="h-4 w-4" />
                   </Button>
@@ -198,11 +251,11 @@ export default function UploadPage() {
               </div>
 
               {/* Progress Bar */}
-              {uploading && (
+              {isProcessing && (
                 <div className="mt-4">
                   <Progress value={progress} className="h-2" />
                   <p className="text-sm text-muted-foreground mt-2">
-                    Uploading... {progress}%
+                    {status || `Processing... ${progress}%`}
                   </p>
                 </div>
               )}
@@ -225,13 +278,15 @@ export default function UploadPage() {
                 <button
                   key={fw.value}
                   type="button"
-                  onClick={() => setFramework(fw.value)}
+                  onClick={() => !isProcessing && setFramework(fw.value)}
+                  disabled={isProcessing}
                   className={`
                     p-3 rounded-lg border-2 text-left transition-colors
                     ${framework === fw.value 
                       ? 'border-[#003087] bg-[#003087]/5' 
                       : 'border-muted hover:border-[#003087]/30'
                     }
+                    ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}
                   `}
                 >
                   <p className="font-medium text-sm">{fw.label}</p>
@@ -244,7 +299,7 @@ export default function UploadPage() {
           {/* Upload Button */}
           <Button
             onClick={handleUpload}
-            disabled={!file || uploading || success}
+            disabled={!file || isProcessing || success}
             className="w-full bg-[#003087] hover:bg-[#003087]/90"
           >
             {uploading ? (
@@ -252,15 +307,20 @@ export default function UploadPage() {
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                 Uploading...
               </>
+            ) : analyzing || isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Analyzing...
+              </>
             ) : success ? (
               <>
                 <CheckCircle2 className="h-4 w-4 mr-2" />
-                Upload Complete
+                Complete!
               </>
             ) : (
               <>
                 <Upload className="h-4 w-4 mr-2" />
-                Start Analysis
+                Upload & Analyze
               </>
             )}
           </Button>

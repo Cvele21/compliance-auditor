@@ -11,7 +11,7 @@
  * 3. PII protection via React Taint API
  * 4. RLS policy compliance
  * 
- * @see /lib/security/taint.ts for sensitive data protection
+ * @see /lib/dal/taint.ts for sensitive data protection
  */
 
 // Document operations
@@ -53,3 +53,39 @@ export {
   logUserLogin,
   logUserLogout
 } from './users'
+
+// Authentication operations
+export {
+  getSession,
+  getAuthenticatedUser,
+  requireAuth,
+  getCurrentUserId,
+  verifyRole,
+  requireRole,
+  signOut,
+  refreshSession
+} from './auth'
+
+// AI Document Scanner
+export {
+  analyzeDocument,
+  sanitizeForClient,
+  extractTextFromFile,
+  estimateAnalysisTime
+} from './scanner'
+export type { AnalysisRequest, AnalysisResponse, SafeAnalysisResult } from './scanner'
+
+// React Taint API - Sensitive Data Protection
+export {
+  taintServerConfig,
+  taintApiKey,
+  taintUserPII,
+  taintAIResponse,
+  taintCredentials,
+  sanitizeUserForClient,
+  sanitizeAnalysisForClient,
+  maskEmail,
+  maskSensitiveValue,
+  redactPII,
+  initializeEnvironmentProtection
+} from './taint'
