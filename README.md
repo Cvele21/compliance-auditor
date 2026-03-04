@@ -25,25 +25,25 @@ AI-powered document compliance analysis application built with Next.js, Supabase
 
 ### Prerequisites
 
-- Node.js 18+ 
-- npm or yarn
+- Node.js 18+
+- npm
 - Supabase account
 - OpenAI API key and/or Anthropic API key
 
-### Installation
+### Quick start (new project setup)
 
-1. Install dependencies:
+1. Clone and enter the repository:
    ```bash
-   cd compliance-auditor
-   npm install
+   git clone <your-repo-url>
+   cd <your-repo-directory>
    ```
 
-2. Create a `.env.local` file based on `.env.example`:
+2. Run the bootstrap script:
    ```bash
-   cp .env.example .env.local
+   bash scripts/bootstrap.sh
    ```
 
-3. Configure your environment variables:
+3. Update `.env.local` with real values:
    ```env
    NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
@@ -52,27 +52,19 @@ AI-powered document compliance analysis application built with Next.js, Supabase
    ANTHROPIC_API_KEY=your_anthropic_api_key
    ```
 
-4. Set up the database by running the SQL schema in your Supabase SQL Editor:
-   - Open `supabase/schema.sql`
-   - Copy and paste the contents into your Supabase SQL Editor
-   - Run the query to create all tables, policies, and functions
+4. Set up the database by running `supabase/schema.sql` in Supabase SQL Editor.
 
-5. Create a storage bucket:
-   - Go to Supabase Storage
-   - The schema will create a `documents` bucket automatically
-   - If not, create a private bucket named `documents`
-
-6. Start the development server:
+5. Start the development server:
    ```bash
    npm run dev
    ```
 
-7. Open [http://localhost:3000](http://localhost:3000) in your browser
+6. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Project Structure
 
 ```
-compliance-auditor/
+.
 ├── app/
 │   ├── (auth)/           # Auth pages (login, signup)
 │   ├── (dashboard)/      # Protected dashboard pages
@@ -85,6 +77,8 @@ compliance-auditor/
 │   ├── ai/               # AI provider integrations
 │   ├── parsers/          # Document parsers (PDF, DOCX, TXT)
 │   └── supabase/         # Supabase client configurations
+├── scripts/
+│   └── bootstrap.sh      # First-time setup helper
 ├── supabase/
 │   └── schema.sql        # Database schema
 └── types/
