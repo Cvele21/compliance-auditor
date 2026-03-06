@@ -1,112 +1,121 @@
-# Compliance Auditor
+# Veridat by Compliance Core
 
-AI-powered document compliance analysis application built with Next.js, Supabase, and OpenAI/Anthropic.
-
-## Features
-
-- **Document Upload**: Support for PDF, Word documents (.docx), and text files
-- **AI-Powered Analysis**: Automatic compliance risk detection using OpenAI GPT-4 or Anthropic Claude
-- **Risk Detection**: Identifies PII, financial data exposure, GDPR/CCPA issues, security vulnerabilities, and contract risks
-- **User Authentication**: Secure authentication with Supabase Auth
-- **Dashboard**: Overview of all documents and compliance status
-- **Detailed Reports**: Risk flags with severity ratings and actionable recommendations
+CMMC compliance document platform for defense contractors. Plain-English assessments, auto-generated SSPs, and audit-ready documentation.
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS, Shadcn UI
-- **Backend**: Next.js API Routes
-- **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
-- **Authentication**: Supabase Auth
-- **AI Providers**: OpenAI GPT-4, Anthropic Claude
+- **Next.js 14** with App Router
+- **TypeScript**
+- **Tailwind CSS** for styling
+- **Supabase** for database and authentication
+- **Stripe** for subscription billing
+- **Resend** for transactional emails
+- **shadcn/ui** for UI components
 
-## Getting Started
+## Project Structure
+
+```
+/app
+  /dashboard          # Protected route — logged in users only
+  /auth
+    /login
+    /signup
+    /reset-password
+  /assessment         # CMMC questionnaire
+  /documents          # Generated SSP and POA&M files
+  /settings           # Billing and account management
+  /api
+    /webhooks/stripe
+    /assessment
+    /documents
+    /auth
+/components
+  /ui                 # shadcn components
+  /layout
+/lib
+  /supabase           # Client and server configs
+  /stripe             # Stripe config and helpers
+  /utils              # Shared utility functions
+  /types              # TypeScript type definitions
+/public
+  /images
+  /icons
+```
+
+## Setup Instructions
 
 ### Prerequisites
 
 - Node.js 18+
 - npm
-- Supabase account
-- OpenAI API key and/or Anthropic API key
+- Accounts: GitHub, Supabase, Stripe, Vercel, Resend
 
-### Quick start (new project setup)
+### 1. Install Dependencies
 
-1. Clone and enter the repository:
-   ```bash
-   git clone <your-repo-url>
-   cd <your-repo-directory>
-   ```
-
-2. Run the bootstrap script:
-   ```bash
-   bash scripts/bootstrap.sh
-   ```
-
-3. Update `.env.local` with real values:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-   OPENAI_API_KEY=your_openai_api_key
-   ANTHROPIC_API_KEY=your_anthropic_api_key
-   ```
-
-4. Set up the database by running `supabase/schema.sql` in Supabase SQL Editor.
-
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Project Structure
-
-```
-.
-├── app/
-│   ├── (auth)/           # Auth pages (login, signup)
-│   ├── (dashboard)/      # Protected dashboard pages
-│   ├── api/              # API routes
-│   └── auth/             # Auth callback handler
-├── components/
-│   ├── ui/               # Shadcn UI components
-│   └── ...               # Custom components
-├── lib/
-│   ├── ai/               # AI provider integrations
-│   ├── parsers/          # Document parsers (PDF, DOCX, TXT)
-│   └── supabase/         # Supabase client configurations
-├── scripts/
-│   └── bootstrap.sh      # First-time setup helper
-├── supabase/
-│   └── schema.sql        # Database schema
-└── types/
-    └── index.ts          # TypeScript type definitions
+```bash
+npm install
 ```
 
-## Usage
+### 2. Environment Variables
 
-1. **Sign Up/Login**: Create an account or sign in
-2. **Upload Documents**: Navigate to Upload and drag & drop your files
-3. **View Analysis**: Documents are automatically analyzed after upload
-4. **Review Risks**: Click on a document to see detailed risk findings
-5. **Configure AI**: Go to Settings to switch between OpenAI and Anthropic
+Copy `.env.local` and fill in your keys:
 
-## API Routes
+```env
+# Supabase (supabase.com)
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 
-- `POST /api/upload` - Upload and process a document
-- `POST /api/analyze` - Trigger AI analysis on a document
-- `GET /api/documents` - List user's documents
-- `DELETE /api/documents?id=<id>` - Delete a document
-- `POST /api/reanalyze` - Re-run analysis on a document
+# Stripe (stripe.com)
+STRIPE_SECRET_KEY=your_stripe_secret_key
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
+STRIPE_WEBHOOK_SECRET=your_webhook_secret
 
-## Security
+# Resend (resend.com)
+RESEND_API_KEY=your_resend_api_key
 
-- Row Level Security (RLS) ensures users can only access their own data
-- Files are stored in private Supabase Storage buckets
-- API keys are kept server-side only
-- Authentication is required for all protected routes
+# App
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+### 3. Supabase Setup
+
+1. Create a project at [supabase.com](https://supabase.com)
+2. Run the schema from `supabase/schema.sql` in the SQL Editor
+3. Enable Email auth in Authentication > Providers
+
+### 4. Start Development Server
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+**Note:** `.env.local` includes placeholder Supabase URLs for build compatibility. Replace with your actual Supabase project URL (`https://your-project.supabase.co`) before running the app.
+
+## Design System
+
+- **Background**: `#0a0f1e` (dark navy)
+- **Cards**: `#0d1526`
+- **Primary accent**: `#0066ff` (electric blue)
+- **Text**: White primary, `#94a3b8` secondary
+- **Border radius**: 8px
+- **Font**: Inter (Google Fonts)
+
+## Build Phases
+
+This project follows a phased build plan:
+
+1. **Phase 1** — Project setup (complete)
+2. **Phase 2** — Authentication system
+3. **Phase 3** — User dashboard
+4. **Phase 4** — CMMC questionnaire engine
+5. **Phase 5** — SSP document generator
+6. **Phase 6** — Stripe billing
+7. **Phase 7** — Email notifications
+8. **Phase 8** — Admin panel
 
 ## License
 

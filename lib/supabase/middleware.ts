@@ -57,20 +57,28 @@ export async function updateSession(request: NextRequest) {
   // Refresh session if expired
   const { data: { user } } = await supabase.auth.getUser()
 
+  // Legacy auth path redirects
+  if (request.nextUrl.pathname === '/login') {
+    return NextResponse.redirect(new URL('/auth/login', request.url))
+  }
+  if (request.nextUrl.pathname === '/signup') {
+    return NextResponse.redirect(new URL('/auth/signup', request.url))
+  }
+
   // Protected routes - redirect to login if not authenticated
-  const protectedPaths = ['/dashboard', '/documents', '/upload', '/settings', '/audit-log']
+  const protectedPaths = ['/dashboard', '/assessment', '/documents', '/settings']
   const isProtectedPath = protectedPaths.some(path => 
     request.nextUrl.pathname.startsWith(path)
   )
 
   if (isProtectedPath && !user) {
-    const redirectUrl = new URL('/login', request.url)
+    const redirectUrl = new URL('/auth/login', request.url)
     redirectUrl.searchParams.set('redirect', request.nextUrl.pathname)
     return NextResponse.redirect(redirectUrl)
   }
 
   // Redirect authenticated users away from auth pages
-  const authPaths = ['/login', '/signup']
+  const authPaths = ['/auth/login', '/auth/signup', '/auth/reset-password']
   const isAuthPath = authPaths.some(path => 
     request.nextUrl.pathname === path
   )
