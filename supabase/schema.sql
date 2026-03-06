@@ -1,162 +1,82 @@
--- Compliance Auditor Database Schema
+-- Veridat CMMC Compliance Platform - Database Schema
 -- Run this in your Supabase SQL Editor
 
--- Enable UUID extension (usually already enabled)
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- Profiles table (created on user signup via trigger)
+CREATE TABLE IF NOT EXISTS profiles (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL UNIQUE,
+  full_name TEXT NOT NULL DEFAULT '',
+  company_name TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
 
--- Create storage bucket for documents
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('documents', 'documents', false)
-ON CONFLICT (id) DO NOTHING;
+-- Assessments table
+CREATE TABLE IF NOT EXISTS assessments (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL UNIQUE,
+  company_id TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'completed')),
+  answers JSONB DEFAULT '{}',
+  score INTEGER,
+  completed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
 
 -- Documents table
 CREATE TABLE IF NOT EXISTS documents (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  filename TEXT NOT NULL,
-  file_type TEXT NOT NULL,
-  file_path TEXT NOT NULL,
-  file_size INTEGER,
-  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'analyzing', 'completed', 'failed')),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('SSP', 'POAM')),
+  assessment_id UUID REFERENCES assessments(id),
+  generated_at TIMESTAMPTZ DEFAULT NOW(),
+  download_count INTEGER DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'final'))
 );
 
--- Analysis results table
-CREATE TABLE IF NOT EXISTS analyses (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  document_id UUID NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
-  ai_provider TEXT NOT NULL CHECK (ai_provider IN ('openai', 'anthropic')),
-  overall_risk_level TEXT CHECK (overall_risk_level IN ('low', 'medium', 'high', 'critical')),
-  summary TEXT,
-  raw_response JSONB,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+-- Subscriptions table
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL UNIQUE,
+  stripe_customer_id TEXT,
+  stripe_subscription_id TEXT,
+  plan TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'starter', 'growth', 'agency')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'canceled', 'past_due', 'trialing')),
+  current_period_end TIMESTAMPTZ
 );
 
--- Individual risk flags
-CREATE TABLE IF NOT EXISTS risk_flags (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  analysis_id UUID NOT NULL REFERENCES analyses(id) ON DELETE CASCADE,
-  category TEXT NOT NULL,
-  severity TEXT NOT NULL CHECK (severity IN ('low', 'medium', 'high', 'critical')),
-  title TEXT NOT NULL,
-  description TEXT,
-  location TEXT,
-  recommendation TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+-- Email logs table
+CREATE TABLE IF NOT EXISTS email_logs (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  template TEXT NOT NULL,
+  sent_at TIMESTAMPTZ DEFAULT NOW(),
+  status TEXT NOT NULL DEFAULT 'sent'
 );
 
--- User settings table for AI provider preference
-CREATE TABLE IF NOT EXISTS user_settings (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
-  preferred_ai_provider TEXT DEFAULT 'openai' CHECK (preferred_ai_provider IN ('openai', 'anthropic')),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- Create indexes for better performance
-CREATE INDEX IF NOT EXISTS idx_documents_user_id ON documents(user_id);
-CREATE INDEX IF NOT EXISTS idx_documents_status ON documents(status);
-CREATE INDEX IF NOT EXISTS idx_documents_created_at ON documents(created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_analyses_document_id ON analyses(document_id);
-CREATE INDEX IF NOT EXISTS idx_risk_flags_analysis_id ON risk_flags(analysis_id);
-CREATE INDEX IF NOT EXISTS idx_risk_flags_severity ON risk_flags(severity);
-
--- Enable Row Level Security
-ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
-ALTER TABLE analyses ENABLE ROW LEVEL SECURITY;
-ALTER TABLE risk_flags ENABLE ROW LEVEL SECURITY;
-ALTER TABLE user_settings ENABLE ROW LEVEL SECURITY;
-
--- RLS Policies for documents
-CREATE POLICY "Users can view their own documents"
-  ON documents FOR SELECT
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own documents"
-  ON documents FOR INSERT
-  WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own documents"
-  ON documents FOR UPDATE
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own documents"
-  ON documents FOR DELETE
-  USING (auth.uid() = user_id);
-
--- RLS Policies for analyses
-CREATE POLICY "Users can view analyses for their documents"
-  ON analyses FOR SELECT
-  USING (
-    document_id IN (SELECT id FROM documents WHERE user_id = auth.uid())
+-- Auto-create profile on signup
+CREATE OR REPLACE FUNCTION handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO profiles (user_id, full_name, company_name)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'full_name', ''),
+    COALESCE(NEW.raw_user_meta_data->>'company_name', '')
   );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
-CREATE POLICY "Users can insert analyses for their documents"
-  ON analyses FOR INSERT
-  WITH CHECK (
-    document_id IN (SELECT id FROM documents WHERE user_id = auth.uid())
-  );
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 
--- RLS Policies for risk_flags
-CREATE POLICY "Users can view risk flags for their documents"
-  ON risk_flags FOR SELECT
-  USING (
-    analysis_id IN (
-      SELECT a.id FROM analyses a
-      JOIN documents d ON a.document_id = d.id
-      WHERE d.user_id = auth.uid()
-    )
-  );
-
-CREATE POLICY "Users can insert risk flags for their documents"
-  ON risk_flags FOR INSERT
-  WITH CHECK (
-    analysis_id IN (
-      SELECT a.id FROM analyses a
-      JOIN documents d ON a.document_id = d.id
-      WHERE d.user_id = auth.uid()
-    )
-  );
-
--- RLS Policies for user_settings
-CREATE POLICY "Users can view their own settings"
-  ON user_settings FOR SELECT
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own settings"
-  ON user_settings FOR INSERT
-  WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own settings"
-  ON user_settings FOR UPDATE
-  USING (auth.uid() = user_id);
-
--- Storage policies for documents bucket
-CREATE POLICY "Users can upload their own documents"
-  ON storage.objects FOR INSERT
-  WITH CHECK (
-    bucket_id = 'documents' AND
-    auth.uid()::text = (storage.foldername(name))[1]
-  );
-
-CREATE POLICY "Users can view their own documents"
-  ON storage.objects FOR SELECT
-  USING (
-    bucket_id = 'documents' AND
-    auth.uid()::text = (storage.foldername(name))[1]
-  );
-
-CREATE POLICY "Users can delete their own documents"
-  ON storage.objects FOR DELETE
-  USING (
-    bucket_id = 'documents' AND
-    auth.uid()::text = (storage.foldername(name))[1]
-  );
-
--- Function to automatically update updated_at timestamp
-CREATE OR REPLACE FUNCTION update_updated_at_column()
+-- Auto-update updated_at timestamp
+CREATE OR REPLACE FUNCTION update_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = NOW();
@@ -164,29 +84,64 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Triggers for updated_at
-CREATE TRIGGER update_documents_updated_at
-  BEFORE UPDATE ON documents
-  FOR EACH ROW
-  EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER profiles_updated_at BEFORE UPDATE ON profiles
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
-CREATE TRIGGER update_user_settings_updated_at
-  BEFORE UPDATE ON user_settings
-  FOR EACH ROW
-  EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER assessments_updated_at BEFORE UPDATE ON assessments
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
--- Function to create default user settings on signup
-CREATE OR REPLACE FUNCTION handle_new_user()
-RETURNS TRIGGER AS $$
-BEGIN
-  INSERT INTO public.user_settings (user_id, preferred_ai_provider)
-  VALUES (NEW.id, 'openai');
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+-- Row Level Security
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE assessments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE email_logs ENABLE ROW LEVEL SECURITY;
 
--- Trigger to create user settings on signup
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW
-  EXECUTE FUNCTION handle_new_user();
+-- Profiles: users can read/update their own profile
+CREATE POLICY "Users can read own profile" ON profiles
+  FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can update own profile" ON profiles
+  FOR UPDATE USING (auth.uid() = user_id);
+
+-- Assessments: users can CRUD their own assessments
+CREATE POLICY "Users can read own assessments" ON assessments
+  FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own assessments" ON assessments
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update own assessments" ON assessments
+  FOR UPDATE USING (auth.uid() = user_id);
+
+-- Documents: users can CRUD their own documents
+CREATE POLICY "Users can read own documents" ON documents
+  FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own documents" ON documents
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+-- Subscriptions: users can read their own subscription
+CREATE POLICY "Users can read own subscription" ON subscriptions
+  FOR SELECT USING (auth.uid() = user_id);
+
+-- Email logs: users can read their own logs
+CREATE POLICY "Users can read own email logs" ON email_logs
+  FOR SELECT USING (auth.uid() = user_id);
+
+-- Admin access: admins can read all data
+CREATE POLICY "Admins can read all profiles" ON profiles
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM profiles WHERE user_id = auth.uid() AND role = 'admin')
+  );
+CREATE POLICY "Admins can read all assessments" ON assessments
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM profiles WHERE user_id = auth.uid() AND role = 'admin')
+  );
+CREATE POLICY "Admins can read all documents" ON documents
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM profiles WHERE user_id = auth.uid() AND role = 'admin')
+  );
+CREATE POLICY "Admins can read all subscriptions" ON subscriptions
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM profiles WHERE user_id = auth.uid() AND role = 'admin')
+  );
+
+-- Make yourself admin (replace YOUR_USER_ID with your actual user ID after first signup):
+-- UPDATE profiles SET role = 'admin' WHERE user_id = 'YOUR_USER_ID';
