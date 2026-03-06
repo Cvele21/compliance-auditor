@@ -58,20 +58,20 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   // Protected routes - redirect to login if not authenticated
-  const protectedPaths = ['/dashboard', '/documents', '/upload', '/settings', '/audit-log']
-  const isProtectedPath = protectedPaths.some(path => 
+  const protectedPaths = ['/dashboard', '/assessment', '/documents', '/settings']
+  const isProtectedPath = protectedPaths.some(path =>
     request.nextUrl.pathname.startsWith(path)
   )
 
   if (isProtectedPath && !user) {
-    const redirectUrl = new URL('/login', request.url)
+    const redirectUrl = new URL('/auth/login', request.url)
     redirectUrl.searchParams.set('redirect', request.nextUrl.pathname)
     return NextResponse.redirect(redirectUrl)
   }
 
   // Redirect authenticated users away from auth pages
-  const authPaths = ['/login', '/signup']
-  const isAuthPath = authPaths.some(path => 
+  const authPaths = ['/auth/login', '/auth/signup', '/auth/reset-password']
+  const isAuthPath = authPaths.some(path =>
     request.nextUrl.pathname === path
   )
 

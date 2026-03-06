@@ -6,8 +6,8 @@ import { Toaster } from '@/components/ui/toaster'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Compliance Auditor',
-  description: 'AI-powered document compliance analysis',
+  title: 'Veridat | CMMC Compliance by Compliance Core',
+  description: 'CMMC compliance document platform for defense contractors',
 }
 
 export default function RootLayout({
@@ -16,8 +16,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en" className="dark">
+      <body className={`${inter.className} bg-[#0a0f1e] text-white min-h-screen`}>
         {children}
         <Toaster />
       </body>

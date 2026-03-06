@@ -4,75 +4,37 @@
 
 @layer base {
   :root {
-    /* U.S. Coast Guard Blue Theme - CMMC Level 2 Compliant */
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    /* Veridat Dark Theme */
+    --background: 222 47% 4%;
+    --foreground: 0 0% 100%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 222 47% 6%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 222 47% 6%;
+    --popover-foreground: 0 0% 100%;
 
-    /* Coast Guard Blue: #003087 = hsl(220, 100%, 26%) */
-    --primary: 220 100% 26%;
+    /* Electric blue primary */
+    --primary: 217 100% 50%;
     --primary-foreground: 0 0% 100%;
 
-    /* Lighter Coast Guard Blue */
-    --secondary: 210 100% 35%;
+    --secondary: 222 47% 12%;
     --secondary-foreground: 0 0% 100%;
 
-    /* Coast Guard Red for accents */
-    --accent: 352 89% 42%;
+    --accent: 217 100% 50%;
     --accent-foreground: 0 0% 100%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 222 47% 12%;
+    --muted-foreground: 215 20% 58%;
 
-    /* Coast Guard Red for destructive actions */
-    --destructive: 352 89% 42%;
+    --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 220 100% 26%;
+    --border: 222 47% 15%;
+    --input: 222 47% 15%;
+    --ring: 217 100% 50%;
 
     --radius: 0.5rem;
-
-    /* CMMC Compliance Status Colors */
-    --status-compliant: 142 76% 36%;
-    --status-warning: 48 96% 53%;
-    --status-critical: 352 89% 42%;
-  }
-
-  .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 220 100% 45%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 220 100% 45%;
   }
 }
 
@@ -83,24 +45,5 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
-  }
-}
-
-/* CMMC Compliance Badge Styles */
-@layer components {
-  .compliance-badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
-  }
-  
-  .compliance-badge-compliant {
-    @apply bg-green-100 text-green-800;
-  }
-  
-  .compliance-badge-warning {
-    @apply bg-yellow-100 text-yellow-800;
-  }
-  
-  .compliance-badge-critical {
-    @apply bg-red-100 text-red-800;
   }
 }
