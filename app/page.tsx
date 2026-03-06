@@ -1,105 +1,138 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Shield, FileSearch, AlertTriangle, Zap } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock3, ShieldCheck } from 'lucide-react'
+
+const pricingTiers = [
+  { name: 'Starter', price: '$199/mo', detail: '1 SSP + POA&M per month' },
+  { name: 'Growth', price: '$399/mo', detail: 'Unlimited docs + gap tracking' },
+  { name: 'Agency', price: '$799/mo', detail: 'Multi-client + white-label reports' },
+]
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-blue-50">
-      {/* Header */}
-      <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+    <div className="min-h-screen bg-[#0a0f1e] text-white">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0a0f1e]/90 backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <Shield className="h-8 w-8 text-primary" />
-            <span className="text-xl font-bold text-primary">Compliance Auditor</span>
+            <ShieldCheck className="h-6 w-6 text-[#0066ff]" />
+            <div>
+              <p className="text-sm font-semibold tracking-tight">Veridat</p>
+              <p className="text-xs text-slate-400">by Compliance Core</p>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Link href="/login">
-              <Button variant="ghost">Sign In</Button>
+              <Button variant="ghost" className="text-slate-200 hover:text-white">
+                Sign In
+              </Button>
             </Link>
             <Link href="/signup">
-              <Button>Get Started</Button>
+              <Button className="bg-[#0066ff] hover:bg-[#0058de]">Join Waitlist</Button>
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
       <main>
-        <section className="container mx-auto px-4 py-24 text-center">
-          <h1 className="text-5xl font-bold text-slate-900 mb-6">
-            AI-Powered Compliance
-            <span className="text-primary"> Risk Detection</span>
-          </h1>
-          <p className="text-xl text-slate-600 mb-8 max-w-2xl mx-auto">
-            Upload your documents and let our AI analyze them for compliance risks, 
-            PII exposure, and regulatory issues. Get actionable insights in seconds.
+        <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 py-20 text-center">
+          <p className="mb-4 rounded-full border border-[#0066ff]/40 bg-[#0066ff]/15 px-4 py-1 text-sm text-blue-100">
+            CMMC Level 2 Readiness Platform
           </p>
-          <div className="flex items-center justify-center gap-4">
+          <h1 className="max-w-4xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">
+            Stop Paying Consultants $30,000 to Write Your SSP
+          </h1>
+          <p className="mt-6 max-w-3xl text-lg text-slate-300">
+            Veridat helps defense contractors generate audit-ready SSP and POA&amp;M documents in
+            hours, not months.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link href="/signup">
-              <Button size="lg" className="px-8">
-                Start Free Trial
+              <Button size="lg" className="bg-[#0066ff] hover:bg-[#0058de]">
+                Claim Founding Member Pricing
               </Button>
             </Link>
-            <Link href="/login">
-              <Button size="lg" variant="outline" className="px-8">
-                Sign In
+            <Link href="#how-it-works">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-white/30 bg-transparent text-white hover:bg-white/10"
+              >
+                See How It Works
               </Button>
             </Link>
           </div>
         </section>
 
-        {/* Features Section */}
-        <section className="container mx-auto px-4 py-16">
-          <h2 className="text-3xl font-bold text-center text-slate-900 mb-12">
-            Why Choose Compliance Auditor?
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <FeatureCard
-              icon={<FileSearch className="h-10 w-10 text-primary" />}
-              title="Smart Document Analysis"
-              description="Support for PDF, Word documents, and text files. Our AI extracts and analyzes content with high accuracy."
-            />
-            <FeatureCard
-              icon={<AlertTriangle className="h-10 w-10 text-orange-500" />}
-              title="Risk Detection"
-              description="Automatically detect PII, financial data exposure, GDPR/CCPA issues, and potential security vulnerabilities."
-            />
-            <FeatureCard
-              icon={<Zap className="h-10 w-10 text-yellow-500" />}
-              title="Instant Results"
-              description="Get detailed compliance reports with severity ratings and actionable recommendations in seconds."
-            />
-          </div>
+        <section className="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-16 md:grid-cols-3">
+          <ProblemCard
+            icon={<Clock3 className="h-5 w-5 text-[#7eb0ff]" />}
+            title="3–6 month documentation cycles"
+            description="Manual compliance documentation is slow and error-prone."
+          />
+          <ProblemCard
+            icon={<AlertTriangle className="h-5 w-5 text-[#7eb0ff]" />}
+            title="One missing control can cost contracts"
+            description="A single gap can block CMMC eligibility for DoD work."
+          />
+          <ProblemCard
+            icon={<ShieldCheck className="h-5 w-5 text-[#7eb0ff]" />}
+            title="Veridat maps all 110 controls"
+            description="AI-guided workflows align your evidence to NIST 800-171."
+          />
         </section>
 
-        {/* CTA Section */}
-        <section className="bg-primary py-16">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold text-white mb-4">
-              Ready to Ensure Compliance?
+        <section id="how-it-works" className="border-y border-white/10 bg-[#0d1526] py-16">
+          <div className="mx-auto w-full max-w-6xl px-4">
+            <h2 className="text-center text-3xl font-semibold tracking-tight">
+              How Veridat Works
             </h2>
-            <p className="text-blue-100 mb-8 max-w-xl mx-auto">
-              Join thousands of organizations using Compliance Auditor to protect their data 
-              and meet regulatory requirements.
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              <StepCard step="1" title="Answer plain-English questions" />
+              <StepCard step="2" title="AI maps responses to CMMC controls" />
+              <StepCard step="3" title="Download SSP + POA&amp;M instantly" />
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-4 py-16">
+          <h2 className="text-center text-3xl font-semibold tracking-tight">
+            Founding Member Pricing
+          </h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {pricingTiers.map((tier) => (
+              <article key={tier.name} className="rounded-lg border border-white/10 bg-[#0d1526] p-6">
+                <p className="text-lg font-semibold">{tier.name}</p>
+                <p className="mt-2 text-3xl font-bold text-[#7eb0ff]">{tier.price}</p>
+                <p className="mt-3 text-sm text-slate-300">{tier.detail}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-4xl px-4 pb-20 text-center">
+          <div className="rounded-xl border border-[#0066ff]/40 bg-[#0d1526] p-8">
+            <h3 className="text-2xl font-semibold">Get early access to Veridat</h3>
+            <p className="mt-3 text-slate-300">
+              Join the waitlist and get launch updates plus onboarding priority.
             </p>
-            <Link href="/signup">
-              <Button size="lg" variant="secondary" className="px-8 bg-white text-primary hover:bg-blue-50">
-                Get Started Now
-              </Button>
+            <div className="mt-6 flex flex-wrap justify-center gap-2 text-sm text-slate-300">
+              <span className="rounded-full border border-white/15 px-3 py-1">No credit card</span>
+              <span className="rounded-full border border-white/15 px-3 py-1">Cancel anytime</span>
+              <span className="rounded-full border border-white/15 px-3 py-1">CMMC-focused</span>
+            </div>
+            <Link href="/signup" className="mt-6 inline-block">
+              <Button className="bg-[#0066ff] hover:bg-[#0058de]">Join Waitlist</Button>
             </Link>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-slate-900 text-slate-400 py-8">
-        <div className="container mx-auto px-4 text-center">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <Shield className="h-6 w-6" />
-            <span className="font-semibold text-white">Compliance Auditor</span>
-          </div>
-          <p className="text-sm">
-            &copy; {new Date().getFullYear()} Compliance Auditor. All rights reserved.
+      <footer className="border-t border-white/10 py-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-slate-400 md:flex-row">
+          <p>© {new Date().getFullYear()} Compliance Core LLC</p>
+          <p className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-[#7eb0ff]" />
+            Built for defense contractor compliance teams
           </p>
         </div>
       </footer>
@@ -107,20 +140,33 @@ export default function LandingPage() {
   )
 }
 
-function FeatureCard({ 
-  icon, 
-  title, 
-  description 
-}: { 
+function ProblemCard({
+  icon,
+  title,
+  description,
+}: {
   icon: React.ReactNode
   title: string
-  description: string 
+  description: string
 }) {
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-      <div className="mb-4">{icon}</div>
-      <h3 className="text-xl font-semibold text-slate-900 mb-2">{title}</h3>
-      <p className="text-slate-600">{description}</p>
-    </div>
+    <article className="rounded-lg border border-white/10 bg-[#0d1526] p-5">
+      <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-md border border-[#0066ff]/45 bg-[#0066ff]/15">
+        {icon}
+      </div>
+      <h3 className="text-base font-semibold">{title}</h3>
+      <p className="mt-2 text-sm text-slate-300">{description}</p>
+    </article>
+  )
+}
+
+function StepCard({ step, title }: { step: string; title: string }) {
+  return (
+    <article className="rounded-lg border border-white/10 bg-[#0a0f1e] p-5">
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#0066ff] text-sm font-semibold">
+        {step}
+      </span>
+      <p className="mt-4 text-base font-medium">{title}</p>
+    </article>
   )
 }
