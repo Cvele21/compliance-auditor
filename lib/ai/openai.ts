@@ -1,9 +1,13 @@
 import OpenAI from 'openai'
 import type { AnalysisResult } from './analyze-document'
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-})
+let _openai: OpenAI | null = null
+function getOpenAI() {
+  if (!_openai) {
+    _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  }
+  return _openai
+}
 
 const COMPLIANCE_PROMPT = `You are a compliance auditor AI. Analyze the following document for compliance risks and provide a detailed assessment.
 
@@ -41,7 +45,7 @@ Document to analyze:
 
 export async function analyzeWithOpenAI(content: string): Promise<AnalysisResult> {
   try {
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: 'gpt-4-turbo-preview',
       messages: [
         {

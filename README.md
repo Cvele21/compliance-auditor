@@ -1,113 +1,179 @@
-# Compliance Auditor
+# Veridat — CMMC Compliance Platform
 
-AI-powered document compliance analysis application built with Next.js, Supabase, and OpenAI/Anthropic.
+**by Compliance Core**
 
-## Features
+Purpose-built CMMC Level 2 compliance for defense contractors. Complete your assessment, auto-generate your System Security Plan, and track all 110 NIST 800-171 controls.
 
-- **Document Upload**: Support for PDF, Word documents (.docx), and text files
-- **AI-Powered Analysis**: Automatic compliance risk detection using OpenAI GPT-4 or Anthropic Claude
-- **Risk Detection**: Identifies PII, financial data exposure, GDPR/CCPA issues, security vulnerabilities, and contract risks
-- **User Authentication**: Secure authentication with Supabase Auth
-- **Dashboard**: Overview of all documents and compliance status
-- **Detailed Reports**: Risk flags with severity ratings and actionable recommendations
+---
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS, Shadcn UI
-- **Backend**: Next.js API Routes
-- **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
-- **Authentication**: Supabase Auth
-- **AI Providers**: OpenAI GPT-4, Anthropic Claude
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS + shadcn/ui |
+| Database & Auth | Supabase |
+| Payments | Stripe |
+| Email | Resend |
+| Hosting | Vercel |
 
-## Getting Started
+---
 
-### Prerequisites
+## Quick Start
 
-- Node.js 18+
-- npm
-- Supabase account
-- OpenAI API key and/or Anthropic API key
+### 1. Clone and install
 
-### Quick start (new project setup)
+```bash
+git clone <repo-url>
+cd veridat
+npm install
+```
 
-1. Clone and enter the repository:
-   ```bash
-   git clone <your-repo-url>
-   cd <your-repo-directory>
-   ```
+### 2. Set up environment variables
 
-2. Run the bootstrap script:
-   ```bash
-   bash scripts/bootstrap.sh
-   ```
+Copy `.env.example` to `.env.local` and fill in your keys:
 
-3. Update `.env.local` with real values:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-   OPENAI_API_KEY=your_openai_api_key
-   ANTHROPIC_API_KEY=your_anthropic_api_key
-   ```
+```bash
+cp .env.example .env.local
+```
 
-4. Set up the database by running `supabase/schema.sql` in Supabase SQL Editor.
+Required variables:
+```
+NEXT_PUBLIC_SUPABASE_URL=         # From Supabase project settings
+NEXT_PUBLIC_SUPABASE_ANON_KEY=    # From Supabase project settings  
+SUPABASE_SERVICE_ROLE_KEY=        # From Supabase project settings (secret)
+STRIPE_SECRET_KEY=                # From Stripe dashboard
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY= # From Stripe dashboard
+STRIPE_WEBHOOK_SECRET=            # From Stripe webhook settings
+RESEND_API_KEY=                   # From Resend dashboard
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
 
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
+### 3. Set up Supabase database
 
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
+Run the SQL in `supabase/veridat_schema.sql` in your Supabase SQL Editor.
+
+This creates:
+- `profiles` — user profile with company name and role
+- `assessments` — CMMC assessment answers and scores
+- `documents_generated` — SSP and POA&M document records
+- `subscriptions` — Stripe subscription data
+- `email_logs` — transactional email tracking
+
+### 4. Set up Stripe products
+
+Create three products in your Stripe dashboard:
+
+| Plan | Price | ENV Variable |
+|---|---|---|
+| Starter | $199/month | `STRIPE_STARTER_PRICE_ID` |
+| Growth | $399/month | `STRIPE_GROWTH_PRICE_ID` |
+| Agency | $799/month | `STRIPE_AGENCY_PRICE_ID` |
+
+Add these price IDs to your `.env.local`.
+
+### 5. Run locally
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### 6. Set up Stripe webhooks (local testing)
+
+```bash
+# Install Stripe CLI
+brew install stripe/stripe-cli/stripe
+
+# Log in
+stripe login
+
+# Forward webhooks to local dev server
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+
+The CLI will output your webhook signing secret — add it to `STRIPE_WEBHOOK_SECRET`.
+
+---
 
 ## Project Structure
 
 ```
-.
-├── app/
-│   ├── (auth)/           # Auth pages (login, signup)
-│   ├── (dashboard)/      # Protected dashboard pages
-│   ├── api/              # API routes
-│   └── auth/             # Auth callback handler
-├── components/
-│   ├── ui/               # Shadcn UI components
-│   └── ...               # Custom components
-├── lib/
-│   ├── ai/               # AI provider integrations
-│   ├── parsers/          # Document parsers (PDF, DOCX, TXT)
-│   └── supabase/         # Supabase client configurations
-├── scripts/
-│   └── bootstrap.sh      # First-time setup helper
-├── supabase/
-│   └── schema.sql        # Database schema
-└── types/
-    └── index.ts          # TypeScript type definitions
+/app
+  /                    → Landing page (public)
+  /(auth)
+    /login             → Sign in page
+    /signup            → Create account (with company name)
+    /reset-password    → Password reset
+  /(dashboard)
+    /dashboard         → Main dashboard with compliance score
+    /assessment        → CMMC Level 2 questionnaire (14 families)
+    /documents         → SSP generator and document list
+    /settings          → Account settings
+    /settings/billing  → Stripe subscription management
+    /admin             → Internal admin panel (admin role only)
+  /api
+    /assessment        → Save/retrieve assessments
+    /documents         → Generate/track documents
+    /billing/checkout  → Stripe checkout session
+    /billing/portal    → Stripe customer portal
+    /profile           → Update user profile
+    /webhooks/stripe   → Stripe webhook handler
+/components
+  /ui                  → shadcn/ui components
+  /layout              → Shared nav and layout components
+/lib
+  /supabase            → Client, server, and middleware config
+  /stripe              → Stripe config and session helpers
+  /email               → Resend email templates and sender
+  /pdf                 → SSP document generator
+  /cmmc                → CMMC questionnaire data (14 families, 110 controls)
+/supabase
+  /veridat_schema.sql  → Complete database schema with RLS policies
+/types
+  /veridat.ts          → TypeScript types for all entities
 ```
 
-## Usage
+---
 
-1. **Sign Up/Login**: Create an account or sign in
-2. **Upload Documents**: Navigate to Upload and drag & drop your files
-3. **View Analysis**: Documents are automatically analyzed after upload
-4. **Review Risks**: Click on a document to see detailed risk findings
-5. **Configure AI**: Go to Settings to switch between OpenAI and Anthropic
+## Make Yourself Admin
 
-## API Routes
+After signing up, run this SQL in Supabase:
 
-- `POST /api/upload` - Upload and process a document
-- `POST /api/analyze` - Trigger AI analysis on a document
-- `GET /api/documents` - List user's documents
-- `DELETE /api/documents?id=<id>` - Delete a document
-- `POST /api/reanalyze` - Re-run analysis on a document
+```sql
+UPDATE profiles SET role = 'admin' 
+WHERE user_id = (SELECT id FROM auth.users WHERE email = 'your@email.com');
+```
 
-## Security
+Then visit `/admin` for the internal dashboard.
 
-- Row Level Security (RLS) ensures users can only access their own data
-- Files are stored in private Supabase Storage buckets
-- API keys are kept server-side only
-- Authentication is required for all protected routes
+---
 
-## License
+## Deploy to Vercel
 
-MIT
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel
+
+# Add environment variables in Vercel dashboard
+# Set NEXT_PUBLIC_APP_URL to your production URL
+```
+
+---
+
+## Subscription Plans
+
+| Plan | Price | Features |
+|---|---|---|
+| **Starter** | $199/month | 1 assessment, 1 SSP/month |
+| **Growth** | $399/month | Unlimited assessments + downloads, gap tracker |
+| **Agency** | $799/month | 10 client orgs, white-label PDFs |
+
+---
+
+*Veridat by Compliance Core — compliancecore.io*

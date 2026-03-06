@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { Navbar } from '@/components/navbar'
-import { Sidebar } from '@/components/sidebar'
+import { DashboardNav } from '@/components/layout/dashboard-nav'
 
 export default async function DashboardLayout({
   children,
@@ -15,15 +14,18 @@ export default async function DashboardLayout({
     redirect('/login')
   }
 
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name, company_name, role')
+    .eq('user_id', user.id)
+    .single()
+
   return (
     <div className="min-h-screen bg-background">
-      <Navbar user={user} />
-      <div className="flex">
-        <Sidebar />
-        <main className="flex-1 p-6">
-          {children}
-        </main>
-      </div>
+      <DashboardNav user={user} profile={profile} />
+      <main className="p-6 max-w-7xl mx-auto">
+        {children}
+      </main>
     </div>
   )
 }
