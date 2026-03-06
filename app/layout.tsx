@@ -1,13 +1,15 @@
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-import './globals.css'
-import { Toaster } from '@/components/ui/toaster'
+import type { Metadata } from "next"
+import { Inter } from "next/font/google"
 
-const inter = Inter({ subsets: ['latin'] })
+import { Toaster } from "@/components/ui/toaster"
+import "./globals.css"
+
+const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: 'Compliance Auditor',
-  description: 'AI-powered document compliance analysis',
+  title: "Veridat by Compliance Core",
+  description:
+    "AI-powered CMMC compliance platform for defense contractors to generate SSP and POA&M documents faster.",
 }
 
 export default function RootLayout({

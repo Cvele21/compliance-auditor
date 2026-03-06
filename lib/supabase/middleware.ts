@@ -1,5 +1,7 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr'
-import { NextResponse, type NextRequest } from 'next/server'
+import { createServerClient, type CookieOptions } from "@supabase/ssr"
+import { NextResponse, type NextRequest } from "next/server"
+
+import { getSupabaseBrowserConfig, hasSupabaseEnv } from "@/lib/supabase/config"
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -8,9 +10,14 @@ export async function updateSession(request: NextRequest) {
     },
   })
 
+  if (!hasSupabaseEnv) {
+    return response
+  }
+
+  const { url, anonKey } = getSupabaseBrowserConfig()
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    anonKey,
     {
       cookies: {
         get(name: string) {
@@ -36,7 +43,7 @@ export async function updateSession(request: NextRequest) {
         remove(name: string, options: CookieOptions) {
           request.cookies.set({
             name,
-            value: '',
+            value: "",
             ...options,
           })
           response = NextResponse.next({
@@ -46,7 +53,7 @@ export async function updateSession(request: NextRequest) {
           })
           response.cookies.set({
             name,
-            value: '',
+            value: "",
             ...options,
           })
         },
@@ -58,25 +65,25 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   // Protected routes - redirect to login if not authenticated
-  const protectedPaths = ['/dashboard', '/documents', '/upload', '/settings', '/audit-log']
-  const isProtectedPath = protectedPaths.some(path => 
+  const protectedPaths = ["/dashboard", "/documents", "/upload", "/settings", "/audit-log"]
+  const isProtectedPath = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   )
 
   if (isProtectedPath && !user) {
-    const redirectUrl = new URL('/login', request.url)
-    redirectUrl.searchParams.set('redirect', request.nextUrl.pathname)
+    const redirectUrl = new URL("/login", request.url)
+    redirectUrl.searchParams.set("redirect", request.nextUrl.pathname)
     return NextResponse.redirect(redirectUrl)
   }
 
   // Redirect authenticated users away from auth pages
-  const authPaths = ['/login', '/signup']
-  const isAuthPath = authPaths.some(path => 
+  const authPaths = ["/login", "/signup"]
+  const isAuthPath = authPaths.some((path) =>
     request.nextUrl.pathname === path
   )
 
   if (isAuthPath && user) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+    return NextResponse.redirect(new URL("/dashboard", request.url))
   }
 
   return response

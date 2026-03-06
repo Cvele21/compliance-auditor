@@ -1,9 +1,6 @@
-import OpenAI from 'openai'
-import type { AnalysisResult } from './analyze-document'
+import OpenAI from "openai"
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-})
+import type { AnalysisResult } from "./analyze-document"
 
 const COMPLIANCE_PROMPT = `You are a compliance auditor AI. Analyze the following document for compliance risks and provide a detailed assessment.
 
@@ -41,32 +38,40 @@ Document to analyze:
 
 export async function analyzeWithOpenAI(content: string): Promise<AnalysisResult> {
   try {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error("OPENAI_API_KEY is not configured")
+    }
+
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    })
+
     const response = await openai.chat.completions.create({
-      model: 'gpt-4-turbo-preview',
+      model: "gpt-4-turbo-preview",
       messages: [
         {
-          role: 'system',
-          content: 'You are a compliance auditor AI. Always respond with valid JSON only.',
+          role: "system",
+          content: "You are a compliance auditor AI. Always respond with valid JSON only.",
         },
         {
-          role: 'user',
+          role: "user",
           content: COMPLIANCE_PROMPT + content.slice(0, 50000), // Limit content length
         },
       ],
-      response_format: { type: 'json_object' },
+      response_format: { type: "json_object" },
       temperature: 0.3,
       max_tokens: 4000,
     })
 
     const result = response.choices[0]?.message?.content
     if (!result) {
-      throw new Error('No response from OpenAI')
+      throw new Error("No response from OpenAI")
     }
 
     const parsed = JSON.parse(result) as AnalysisResult
     return parsed
   } catch (error) {
-    console.error('OpenAI analysis error:', error)
-    throw new Error('Failed to analyze document with OpenAI')
+    console.error("OpenAI analysis error:", error)
+    throw new Error("Failed to analyze document with OpenAI")
   }
 }

@@ -1,5 +1,6 @@
-import Anthropic from '@anthropic-ai/sdk'
-import type { AnalysisResult } from './analyze-document'
+import Anthropic from "@anthropic-ai/sdk"
+
+import type { AnalysisResult } from "./analyze-document"
 
 const COMPLIANCE_PROMPT = `You are a compliance auditor AI. Analyze the following document for compliance risks and provide a detailed assessment.
 
@@ -37,37 +38,41 @@ Document to analyze:
 `
 
 export async function analyzeWithAnthropic(content: string): Promise<AnalysisResult> {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new Error("ANTHROPIC_API_KEY is not configured")
+  }
+
   const client = new Anthropic({
     apiKey: process.env.ANTHROPIC_API_KEY,
   })
 
   try {
     const message = await client.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
+      model: "claude-3-5-sonnet-20241022",
       max_tokens: 4096,
       messages: [
         {
-          role: 'user',
+          role: "user",
           content: COMPLIANCE_PROMPT + content.slice(0, 50000),
         },
       ],
     })
 
-    const textBlock = message.content.find((block): block is Anthropic.TextBlock => block.type === 'text')
+    const textBlock = message.content.find((block): block is Anthropic.TextBlock => block.type === "text")
     if (!textBlock) {
-      throw new Error('No text response from Anthropic')
+      throw new Error("No text response from Anthropic")
     }
 
     // Extract JSON from response (in case there's any surrounding text)
     const jsonMatch = textBlock.text.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
-      throw new Error('No valid JSON found in response')
+      throw new Error("No valid JSON found in response")
     }
 
     const parsed = JSON.parse(jsonMatch[0]) as AnalysisResult
     return parsed
   } catch (error) {
-    console.error('Anthropic analysis error:', error)
-    throw new Error('Failed to analyze document with Anthropic')
+    console.error("Anthropic analysis error:", error)
+    throw new Error("Failed to analyze document with Anthropic")
   }
 }
