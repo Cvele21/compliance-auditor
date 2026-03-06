@@ -18,7 +18,6 @@ function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { toast } = useToast()
-  const supabase = createClient()
 
   const redirectTo = searchParams.get('redirect') || '/dashboard'
 
@@ -27,6 +26,7 @@ function LoginForm() {
     setIsLoading(true)
 
     try {
+      const supabase = createClient()
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -67,7 +67,7 @@ function LoginForm() {
         </div>
         <CardTitle className="text-2xl">Welcome Back</CardTitle>
         <CardDescription>
-          Sign in to your Compliance Auditor account
+          Sign in to your Veridat workspace
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleLogin}>
@@ -129,7 +129,7 @@ function LoginFallback() {
         </div>
         <CardTitle className="text-2xl">Welcome Back</CardTitle>
         <CardDescription>
-          Sign in to your Compliance Auditor account
+          Sign in to your Veridat workspace
         </CardDescription>
       </CardHeader>
       <CardContent className="flex justify-center py-8">
@@ -141,7 +141,7 @@ function LoginFallback() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-50 to-blue-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(0,102,255,0.18),_transparent_35%),linear-gradient(180deg,#0a0f1e_0%,#0d1526_100%)] p-4">
       <Suspense fallback={<LoginFallback />}>
         <LoginForm />
       </Suspense>
