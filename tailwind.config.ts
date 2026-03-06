@@ -18,69 +18,61 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // U.S. Coast Guard Blue Theme - CMMC Compliant
-        primary: {
-          DEFAULT: "#003087",  // Coast Guard Blue
-          foreground: "#ffffff",
-          50: "#e6f0ff",
-          100: "#b3d1ff",
-          200: "#80b3ff",
-          300: "#4d94ff",
-          400: "#1a75ff",
-          500: "#0056e6",
-          600: "#0044b3",
-          700: "#003087",  // Coast Guard Blue
-          800: "#002366",
-          900: "#001744",
+        navy: {
+          DEFAULT: "#0a0f1e",
+          light: "#0d1526",
+          medium: "#111827",
+          border: "#1e293b",
         },
-        secondary: {
-          DEFAULT: "#0056b3",  // Lighter Coast Guard Blue
-          foreground: "#ffffff",
+        electric: {
+          DEFAULT: "#0066ff",
+          hover: "#0052cc",
+          light: "#3385ff",
+          subtle: "#0066ff15",
         },
-        accent: {
-          DEFAULT: "#c8102e",  // Coast Guard Red for accents
-          foreground: "#ffffff",
-        },
-        background: "#f8fafc",
-        foreground: "#0f172a",
+        background: "#0a0f1e",
+        foreground: "#ffffff",
         card: {
-          DEFAULT: "#ffffff",
-          foreground: "#0f172a",
+          DEFAULT: "#0d1526",
+          foreground: "#ffffff",
         },
         popover: {
-          DEFAULT: "#ffffff",
-          foreground: "#0f172a",
-        },
-        muted: {
-          DEFAULT: "#f1f5f9",
-          foreground: "#64748b",
-        },
-        destructive: {
-          DEFAULT: "#c8102e",  // Coast Guard Red
+          DEFAULT: "#0d1526",
           foreground: "#ffffff",
         },
-        border: "#e2e8f0",
-        input: "#e2e8f0",
-        ring: "#003087",  // Coast Guard Blue
-        // Risk level colors - NIST compliant visual indicators
-        risk: {
-          low: "#22c55e",      // Green - Compliant
-          medium: "#eab308",   // Yellow - Attention needed
-          high: "#f97316",     // Orange - High priority
-          critical: "#c8102e", // Red - Critical/Immediate action
+        primary: {
+          DEFAULT: "#0066ff",
+          foreground: "#ffffff",
         },
-        // Additional Coast Guard colors
-        coastguard: {
-          blue: "#003087",
-          red: "#c8102e",
-          gold: "#ffc72c",
-          white: "#ffffff",
+        secondary: {
+          DEFAULT: "#1e293b",
+          foreground: "#94a3b8",
+        },
+        muted: {
+          DEFAULT: "#1e293b",
+          foreground: "#94a3b8",
+        },
+        accent: {
+          DEFAULT: "#0066ff",
+          foreground: "#ffffff",
+        },
+        destructive: {
+          DEFAULT: "#ef4444",
+          foreground: "#ffffff",
+        },
+        border: "#1e293b",
+        input: "#1e293b",
+        ring: "#0066ff",
+        score: {
+          red: "#ef4444",
+          yellow: "#eab308",
+          green: "#22c55e",
         },
       },
       borderRadius: {
-        lg: "0.5rem",
-        md: "calc(0.5rem - 2px)",
-        sm: "calc(0.5rem - 4px)",
+        lg: "8px",
+        md: "6px",
+        sm: "4px",
       },
       keyframes: {
         "accordion-down": {
@@ -91,10 +83,20 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "fade-in": {
+          from: { opacity: "0", transform: "translateY(10px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "pulse-glow": {
+          "0%, 100%": { boxShadow: "0 0 20px rgba(0, 102, 255, 0.1)" },
+          "50%": { boxShadow: "0 0 40px rgba(0, 102, 255, 0.3)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "fade-in": "fade-in 0.5s ease-out forwards",
+        "pulse-glow": "pulse-glow 3s ease-in-out infinite",
       },
     },
   },

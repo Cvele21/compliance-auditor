@@ -1,0 +1,177 @@
+import type { ControlFamily } from '@/lib/types'
+
+export const CONTROL_FAMILIES: ControlFamily[] = [
+  {
+    id: 'AC',
+    name: 'Access Control',
+    abbreviation: 'AC',
+    controlCount: 22,
+    questions: [
+      { id: 'AC-1', controlId: 'AC.1.001', text: 'Do you control who can access your company\'s systems and data?', familyId: 'AC' },
+      { id: 'AC-2', controlId: 'AC.1.002', text: 'Do employees only have access to the information they need for their job?', familyId: 'AC' },
+      { id: 'AC-3', controlId: 'AC.1.003', text: 'Do you use unique usernames for every employee (no shared logins)?', familyId: 'AC' },
+      { id: 'AC-4', controlId: 'AC.1.004', text: 'Do you require multi-factor authentication (MFA) to log into systems?', familyId: 'AC' },
+      { id: 'AC-5', controlId: 'AC.2.005', text: 'Do you have a process to immediately remove access when someone leaves?', familyId: 'AC' },
+      { id: 'AC-6', controlId: 'AC.2.006', text: 'Do you control access for remote workers and contractors separately?', familyId: 'AC' },
+      { id: 'AC-7', controlId: 'AC.2.007', text: 'Do you limit access to sensitive data on mobile or personal devices?', familyId: 'AC' },
+    ],
+  },
+  {
+    id: 'AT',
+    name: 'Awareness and Training',
+    abbreviation: 'AT',
+    controlCount: 3,
+    questions: [
+      { id: 'AT-1', controlId: 'AT.2.056', text: 'Do you train employees on cybersecurity threats and best practices?', familyId: 'AT' },
+      { id: 'AT-2', controlId: 'AT.2.057', text: 'Do employees receive training before accessing sensitive systems?', familyId: 'AT' },
+      { id: 'AT-3', controlId: 'AT.3.058', text: 'Do you train staff specifically on how to handle controlled information (CUI)?', familyId: 'AT' },
+    ],
+  },
+  {
+    id: 'AU',
+    name: 'Audit and Accountability',
+    abbreviation: 'AU',
+    controlCount: 9,
+    questions: [
+      { id: 'AU-1', controlId: 'AU.2.041', text: 'Do your systems automatically log who accesses what and when?', familyId: 'AU' },
+      { id: 'AU-2', controlId: 'AU.2.042', text: 'Do you review security logs regularly for suspicious activity?', familyId: 'AU' },
+      { id: 'AU-3', controlId: 'AU.2.043', text: 'Are your logs protected from being tampered with or deleted?', familyId: 'AU' },
+      { id: 'AU-4', controlId: 'AU.2.044', text: 'Do you retain logs for at least 90 days?', familyId: 'AU' },
+      { id: 'AU-5', controlId: 'AU.3.045', text: 'Do you have alerts set up for unusual or unauthorized access attempts?', familyId: 'AU' },
+    ],
+  },
+  {
+    id: 'CM',
+    name: 'Configuration Management',
+    abbreviation: 'CM',
+    controlCount: 9,
+    questions: [
+      { id: 'CM-1', controlId: 'CM.2.061', text: 'Do you maintain a list of all hardware and software used in your company?', familyId: 'CM' },
+      { id: 'CM-2', controlId: 'CM.2.062', text: 'Do you have a standard secure configuration for all company devices?', familyId: 'CM' },
+      { id: 'CM-3', controlId: 'CM.2.063', text: 'Do you control which software employees are allowed to install?', familyId: 'CM' },
+      { id: 'CM-4', controlId: 'CM.2.064', text: 'Do you track and approve all changes made to your IT systems?', familyId: 'CM' },
+      { id: 'CM-5', controlId: 'CM.3.067', text: 'Do you regularly scan systems for unauthorized software or changes?', familyId: 'CM' },
+    ],
+  },
+  {
+    id: 'IA',
+    name: 'Identification and Authentication',
+    abbreviation: 'IA',
+    controlCount: 11,
+    questions: [
+      { id: 'IA-1', controlId: 'IA.1.076', text: 'Does every user and device have a unique ID to access your systems?', familyId: 'IA' },
+      { id: 'IA-2', controlId: 'IA.1.077', text: 'Do you enforce strong password requirements (length, complexity)?', familyId: 'IA' },
+      { id: 'IA-3', controlId: 'IA.2.078', text: 'Do passwords expire and require regular changes?', familyId: 'IA' },
+      { id: 'IA-4', controlId: 'IA.2.079', text: 'Do you use multi-factor authentication for all privileged accounts?', familyId: 'IA' },
+      { id: 'IA-5', controlId: 'IA.2.081', text: 'Do you have a process for securely managing and storing passwords?', familyId: 'IA' },
+    ],
+  },
+  {
+    id: 'IR',
+    name: 'Incident Response',
+    abbreviation: 'IR',
+    controlCount: 3,
+    questions: [
+      { id: 'IR-1', controlId: 'IR.2.092', text: 'Do you have a written incident response plan for security breaches?', familyId: 'IR' },
+      { id: 'IR-2', controlId: 'IR.2.093', text: 'Do you test your incident response plan at least once per year?', familyId: 'IR' },
+      { id: 'IR-3', controlId: 'IR.2.094', text: 'Do you have a process to report security incidents to appropriate parties?', familyId: 'IR' },
+    ],
+  },
+  {
+    id: 'MA',
+    name: 'Maintenance',
+    abbreviation: 'MA',
+    controlCount: 6,
+    questions: [
+      { id: 'MA-1', controlId: 'MA.2.111', text: 'Do you have a schedule for regular maintenance of IT systems?', familyId: 'MA' },
+      { id: 'MA-2', controlId: 'MA.2.112', text: 'Is remote maintenance performed securely with monitored sessions?', familyId: 'MA' },
+      { id: 'MA-3', controlId: 'MA.2.113', text: 'Do you control and log who performs maintenance on your systems?', familyId: 'MA' },
+    ],
+  },
+  {
+    id: 'MP',
+    name: 'Media Protection',
+    abbreviation: 'MP',
+    controlCount: 9,
+    questions: [
+      { id: 'MP-1', controlId: 'MP.1.118', text: 'Do you control who can access removable media (USB drives, hard drives)?', familyId: 'MP' },
+      { id: 'MP-2', controlId: 'MP.2.119', text: 'Do you sanitize or destroy media before disposal or reuse?', familyId: 'MP' },
+      { id: 'MP-3', controlId: 'MP.2.120', text: 'Do you mark and label media that contains sensitive information?', familyId: 'MP' },
+      { id: 'MP-4', controlId: 'MP.2.121', text: 'Do you encrypt data stored on portable devices and removable media?', familyId: 'MP' },
+    ],
+  },
+  {
+    id: 'PS',
+    name: 'Personnel Security',
+    abbreviation: 'PS',
+    controlCount: 2,
+    questions: [
+      { id: 'PS-1', controlId: 'PS.2.127', text: 'Do you screen employees before giving access to sensitive systems?', familyId: 'PS' },
+      { id: 'PS-2', controlId: 'PS.2.128', text: 'Do you have a process to immediately revoke access when someone is terminated?', familyId: 'PS' },
+    ],
+  },
+  {
+    id: 'PE',
+    name: 'Physical Protection',
+    abbreviation: 'PE',
+    controlCount: 6,
+    questions: [
+      { id: 'PE-1', controlId: 'PE.1.131', text: 'Do you control physical access to your servers and IT infrastructure?', familyId: 'PE' },
+      { id: 'PE-2', controlId: 'PE.1.132', text: 'Do you monitor and log physical access to sensitive areas?', familyId: 'PE' },
+      { id: 'PE-3', controlId: 'PE.2.135', text: 'Do you protect systems from environmental threats (fire, flood, power)?', familyId: 'PE' },
+      { id: 'PE-4', controlId: 'PE.2.136', text: 'Do you have a visitor policy for areas with sensitive equipment?', familyId: 'PE' },
+    ],
+  },
+  {
+    id: 'RA',
+    name: 'Risk Assessment',
+    abbreviation: 'RA',
+    controlCount: 3,
+    questions: [
+      { id: 'RA-1', controlId: 'RA.2.141', text: 'Do you regularly assess cybersecurity risks to your organization?', familyId: 'RA' },
+      { id: 'RA-2', controlId: 'RA.2.142', text: 'Do you scan your systems for known vulnerabilities regularly?', familyId: 'RA' },
+      { id: 'RA-3', controlId: 'RA.3.144', text: 'Do you have a process to remediate vulnerabilities based on risk level?', familyId: 'RA' },
+    ],
+  },
+  {
+    id: 'CA',
+    name: 'Security Assessment',
+    abbreviation: 'CA',
+    controlCount: 4,
+    questions: [
+      { id: 'CA-1', controlId: 'CA.2.157', text: 'Do you periodically assess the effectiveness of your security controls?', familyId: 'CA' },
+      { id: 'CA-2', controlId: 'CA.2.158', text: 'Do you have a plan of action to fix identified security weaknesses?', familyId: 'CA' },
+      { id: 'CA-3', controlId: 'CA.2.159', text: 'Do you monitor your systems continuously for security issues?', familyId: 'CA' },
+      { id: 'CA-4', controlId: 'CA.3.161', text: 'Do you have a written system security plan (SSP) for your environment?', familyId: 'CA' },
+    ],
+  },
+  {
+    id: 'SC',
+    name: 'System and Communications Protection',
+    abbreviation: 'SC',
+    controlCount: 16,
+    questions: [
+      { id: 'SC-1', controlId: 'SC.1.175', text: 'Do you separate your network into zones to limit access between systems?', familyId: 'SC' },
+      { id: 'SC-2', controlId: 'SC.1.176', text: 'Do you encrypt data transmitted over public networks (HTTPS, VPN)?', familyId: 'SC' },
+      { id: 'SC-3', controlId: 'SC.2.178', text: 'Do you use firewalls to control network traffic?', familyId: 'SC' },
+      { id: 'SC-4', controlId: 'SC.2.179', text: 'Do you monitor network traffic for suspicious or unauthorized activity?', familyId: 'SC' },
+      { id: 'SC-5', controlId: 'SC.3.180', text: 'Do you manage and secure all remote access connections with encryption?', familyId: 'SC' },
+      { id: 'SC-6', controlId: 'SC.3.190', text: 'Do you use DNS filtering or web proxies to block malicious sites?', familyId: 'SC' },
+    ],
+  },
+  {
+    id: 'SI',
+    name: 'System and Information Integrity',
+    abbreviation: 'SI',
+    controlCount: 7,
+    questions: [
+      { id: 'SI-1', controlId: 'SI.1.210', text: 'Do you use antivirus or endpoint protection on all company devices?', familyId: 'SI' },
+      { id: 'SI-2', controlId: 'SI.1.211', text: 'Do you keep all software and operating systems updated with patches?', familyId: 'SI' },
+      { id: 'SI-3', controlId: 'SI.1.212', text: 'Do you monitor systems for unauthorized changes or suspicious activity?', familyId: 'SI' },
+      { id: 'SI-4', controlId: 'SI.1.213', text: 'Do you have spam filtering and email security controls in place?', familyId: 'SI' },
+      { id: 'SI-5', controlId: 'SI.2.214', text: 'Do you alert staff to new security threats relevant to your systems?', familyId: 'SI' },
+    ],
+  },
+]
+
+export const TOTAL_QUESTIONS = CONTROL_FAMILIES.reduce((sum, f) => sum + f.questions.length, 0)

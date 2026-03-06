@@ -5,15 +5,15 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '0 Bytes'
-  const k = 1024
-  const sizes = ['Bytes', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+export function formatDate(date: string | Date): string {
+  return new Date(date).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
 }
 
-export function formatDate(date: string | Date): string {
+export function formatDateTime(date: string | Date): string {
   return new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
@@ -23,47 +23,42 @@ export function formatDate(date: string | Date): string {
   })
 }
 
-export function getRiskColor(level: string): string {
-  switch (level.toLowerCase()) {
-    case 'low':
-      return 'bg-green-500'
-    case 'medium':
-      return 'bg-yellow-500'
-    case 'high':
-      return 'bg-orange-500'
-    case 'critical':
-      return 'bg-red-500'
-    default:
-      return 'bg-gray-500'
-  }
+export function getScoreColor(score: number, total: number): string {
+  const pct = (score / total) * 100
+  if (pct < 50) return 'text-score-red'
+  if (pct < 80) return 'text-score-yellow'
+  return 'text-score-green'
 }
 
-export function getRiskTextColor(level: string): string {
-  switch (level.toLowerCase()) {
-    case 'low':
-      return 'text-green-700'
-    case 'medium':
-      return 'text-yellow-700'
-    case 'high':
-      return 'text-orange-700'
-    case 'critical':
-      return 'text-red-700'
-    default:
-      return 'text-gray-700'
-  }
+export function getScoreBgColor(score: number, total: number): string {
+  const pct = (score / total) * 100
+  if (pct < 50) return 'bg-score-red'
+  if (pct < 80) return 'bg-score-yellow'
+  return 'bg-score-green'
 }
 
-export function getRiskBgColor(level: string): string {
-  switch (level.toLowerCase()) {
-    case 'low':
-      return 'bg-green-100'
-    case 'medium':
-      return 'bg-yellow-100'
-    case 'high':
-      return 'bg-orange-100'
-    case 'critical':
-      return 'bg-red-100'
-    default:
-      return 'bg-gray-100'
+export function calculateAssessmentScore(answers: Record<string, Record<string, { answer: string; notes: string }>>): {
+  score: number
+  total: number
+  gaps: string[]
+} {
+  let score = 0
+  let total = 0
+  const gaps: string[] = []
+
+  for (const family of Object.values(answers)) {
+    for (const [questionId, response] of Object.entries(family)) {
+      if (response.answer === 'na') continue
+      total++
+      if (response.answer === 'yes') {
+        score++
+      } else if (response.answer === 'partial') {
+        score += 0.5
+      } else {
+        gaps.push(questionId)
+      }
+    }
   }
+
+  return { score: Math.round(score), total, gaps }
 }
