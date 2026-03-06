@@ -18,7 +18,6 @@ function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { toast } = useToast()
-  const supabase = createClient()
 
   const redirectTo = searchParams.get('redirect') || '/dashboard'
 
@@ -27,6 +26,7 @@ function LoginForm() {
     setIsLoading(true)
 
     try {
+      const supabase = createClient()
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,

@@ -5,13 +5,13 @@ export const dynamic = 'force-dynamic'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { DocumentCard } from '@/components/document-card'
-import { 
-  FileText, 
-  AlertTriangle, 
-  CheckCircle, 
+import {
+  FileText,
+  AlertTriangle,
+  CheckCircle,
   Upload,
   ArrowRight,
-  TrendingUp
+  TrendingUp,
 } from 'lucide-react'
 
 export default async function DashboardPage() {
@@ -37,7 +37,7 @@ export default async function DashboardPage() {
   // Calculate statistics
   const totalDocuments = documents?.length || 0
   const completedAnalyses = documents?.filter(d => d.status === 'completed').length || 0
-  
+
   const riskCounts = {
     critical: 0,
     high: 0,
@@ -74,7 +74,6 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -126,7 +125,6 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
-      {/* Recent Documents */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">

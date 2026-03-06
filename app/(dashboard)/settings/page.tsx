@@ -22,11 +22,11 @@ export default function SettingsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const { toast } = useToast()
-  const supabase = createClient()
 
   useEffect(() => {
     async function loadSettings() {
       try {
+        const supabase = createClient()
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return
 
@@ -47,12 +47,13 @@ export default function SettingsPage() {
     }
 
     loadSettings()
-  }, [supabase])
+  }, [])
 
   const handleSave = async () => {
     setIsSaving(true)
 
     try {
+      const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
