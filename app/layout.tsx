@@ -6,8 +6,8 @@ import { Toaster } from '@/components/ui/toaster'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Compliance Auditor',
-  description: 'AI-powered document compliance analysis',
+  title: 'Veridat by Compliance Core',
+  description: 'CMMC compliance document platform for defense contractors. Generate SSP and POA&M documents in hours, not weeks.',
 }
 
 export default function RootLayout({

@@ -1,25 +1,57 @@
-# Compliance Auditor
+# Veridat by Compliance Core
 
-AI-powered document compliance analysis application built with Next.js, Supabase, and OpenAI/Anthropic.
-
-## Features
-
-- **Document Upload**: Support for PDF, Word documents (.docx), and text files
-- **AI-Powered Analysis**: Automatic compliance risk detection using OpenAI GPT-4 or Anthropic Claude
-- **Risk Detection**: Identifies PII, financial data exposure, GDPR/CCPA issues, security vulnerabilities, and contract risks
-- **User Authentication**: Secure authentication with Supabase Auth
-- **Dashboard**: Overview of all documents and compliance status
-- **Detailed Reports**: Risk flags with severity ratings and actionable recommendations
+CMMC compliance document platform for defense contractors. Generate audit-ready SSP and POA&M documents in hours, not weeks.
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS, Shadcn UI
-- **Backend**: Next.js API Routes
-- **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
-- **Authentication**: Supabase Auth
-- **AI Providers**: OpenAI GPT-4, Anthropic Claude
+- **Next.js 14** with App Router
+- **TypeScript**
+- **Tailwind CSS** for styling
+- **Supabase** for database and authentication
+- **Stripe** for subscription billing
+- **Resend** for transactional emails
+- **shadcn/ui** for UI components
+
+## Project Structure
+
+```
+/app
+  /dashboard          # Protected route — logged in users only
+  /auth
+    /login
+    /signup
+    /reset-password
+  /assessment         # CMMC questionnaire
+  /documents          # Generated SSP and POA&M files
+  /settings           # Billing and account management
+  /api
+    /webhooks/stripe
+    /assessment
+    /documents
+    /auth
+/components
+  /ui                 # shadcn components
+  /dashboard
+  /assessment
+  /documents
+  /layout
+/lib
+  /supabase           # Client and server configs
+  /stripe             # Stripe config and helpers
+  /utils              # Shared utility functions
+  /types              # TypeScript type definitions
+/public
+  /images
+  /icons
+```
+
+## Design System
+
+- **Dark theme**: background `#0a0f1e`, cards `#0d1526`
+- **Primary accent**: electric blue `#0066ff`
+- **Text**: white primary, `#94a3b8` secondary
+- **Border radius**: 8px standard
+- **Font**: Inter from Google Fonts
 
 ## Getting Started
 
@@ -28,85 +60,55 @@ AI-powered document compliance analysis application built with Next.js, Supabase
 - Node.js 18+
 - npm
 - Supabase account
-- OpenAI API key and/or Anthropic API key
+- Stripe account (test mode)
+- Resend account
+- Vercel account (for deployment)
 
-### Quick start (new project setup)
+### Setup
 
-1. Clone and enter the repository:
+1. **Install dependencies**:
    ```bash
-   git clone <your-repo-url>
-   cd <your-repo-directory>
+   npm install
    ```
 
-2. Run the bootstrap script:
+2. **Copy environment variables**:
    ```bash
-   bash scripts/bootstrap.sh
+   cp .env.example .env.local
    ```
 
-3. Update `.env.local` with real values:
+3. **Update `.env.local`** with your keys:
    ```env
    NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-   OPENAI_API_KEY=your_openai_api_key
-   ANTHROPIC_API_KEY=your_anthropic_api_key
+   SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+   STRIPE_SECRET_KEY=your_stripe_secret_key
+   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
+   STRIPE_WEBHOOK_SECRET=your_webhook_secret
+   RESEND_API_KEY=your_resend_api_key
+   NEXT_PUBLIC_APP_URL=http://localhost:3000
    ```
 
-4. Set up the database by running `supabase/schema.sql` in Supabase SQL Editor.
+4. **Set up Supabase**:
+   - Create a project at [supabase.com](https://supabase.com)
+   - Run migrations in the SQL Editor (see Supabase docs in each phase)
 
-5. Start the development server:
+5. **Start the development server**:
    ```bash
    npm run dev
    ```
 
 6. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Project Structure
+## Build Phases
 
-```
-.
-├── app/
-│   ├── (auth)/           # Auth pages (login, signup)
-│   ├── (dashboard)/      # Protected dashboard pages
-│   ├── api/              # API routes
-│   └── auth/             # Auth callback handler
-├── components/
-│   ├── ui/               # Shadcn UI components
-│   └── ...               # Custom components
-├── lib/
-│   ├── ai/               # AI provider integrations
-│   ├── parsers/          # Document parsers (PDF, DOCX, TXT)
-│   └── supabase/         # Supabase client configurations
-├── scripts/
-│   └── bootstrap.sh      # First-time setup helper
-├── supabase/
-│   └── schema.sql        # Database schema
-└── types/
-    └── index.ts          # TypeScript type definitions
-```
-
-## Usage
-
-1. **Sign Up/Login**: Create an account or sign in
-2. **Upload Documents**: Navigate to Upload and drag & drop your files
-3. **View Analysis**: Documents are automatically analyzed after upload
-4. **Review Risks**: Click on a document to see detailed risk findings
-5. **Configure AI**: Go to Settings to switch between OpenAI and Anthropic
-
-## API Routes
-
-- `POST /api/upload` - Upload and process a document
-- `POST /api/analyze` - Trigger AI analysis on a document
-- `GET /api/documents` - List user's documents
-- `DELETE /api/documents?id=<id>` - Delete a document
-- `POST /api/reanalyze` - Re-run analysis on a document
-
-## Security
-
-- Row Level Security (RLS) ensures users can only access their own data
-- Files are stored in private Supabase Storage buckets
-- API keys are kept server-side only
-- Authentication is required for all protected routes
+Phase 1: Landing page + project setup ✓  
+Phase 2: Authentication system  
+Phase 3: User dashboard  
+Phase 4: CMMC questionnaire engine  
+Phase 5: SSP document generator  
+Phase 6: Stripe billing  
+Phase 7: Email notifications  
+Phase 8: Admin panel  
 
 ## License
 
