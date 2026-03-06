@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veridat by Compliance Core</title>
+  <meta
+    name="description"
+    content="Veridat is an AI-powered CMMC compliance document platform that generates SSP and POA&M documents in hours, not weeks."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+  <style>
+    :root {
+      --bg: #0a0f1e;
+      --bg-soft: #101831;
+      --bg-card: #121a33;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f5f8ff;
+      --text-muted: #a4b3d9;
+      --accent: #0066ff;
+      --accent-soft: #1a7aff;
+      --success: #2bd67b;
+      --danger: #ff6b6b;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      --max: 1160px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(0, 102, 255, 0.18), transparent 38%),
+        radial-gradient(circle at 100% 10%, rgba(0, 102, 255, 0.12), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(100% - 2rem, var(--max));
+      margin-inline: auto;
+    }
+
+    .section {
+      padding: 5.25rem 0;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: clamp(1.65rem, 3.6vw, 2.4rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      max-width: 760px;
+      margin: 0 auto 2.25rem;
+      text-align: center;
+    }
+
+    [data-animate] {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    [data-animate].visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(10, 15, 30, 0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .top-nav-inner {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(0, 102, 255, 0.45), rgba(0, 102, 255, 0.15));
+      color: #dcebff;
+      border: 1px solid rgba(0, 102, 255, 0.5);
+    }
+
+    .logo-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-subtitle {
+      color: var(--text-muted);
+      font-size: 0.77rem;
+      margin-top: 0.05rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .nav-links a {
+      color: #d4deff;
+      font-weight: 500;
+      font-size: 0.94rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.8rem 1.3rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(140deg, var(--accent), var(--accent-soft));
+      color: #ffffff;
+      box-shadow: 0 14px 26px rgba(0, 102, 255, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #dce6ff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline:hover {
+      border-color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .hero {
+      padding-top: 5.8rem;
+      padding-bottom: 4.3rem;
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.4;
+      filter: blur(2px);
+    }
+
+    .hero::before {
+      width: 280px;
+      height: 280px;
+      right: -90px;
+      top: 20px;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.35), transparent 70%);
+    }
+
+    .hero::after {
+      width: 200px;
+      height: 200px;
+      left: -80px;
+      bottom: 24px;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.22), transparent 70%);
+    }
+
+    .hero-inner {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .pill {
+      border: 1px solid rgba(0, 102, 255, 0.55);
+      background: rgba(0, 102, 255, 0.14);
+      color: #dceaff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.38rem 0.85rem;
+      margin-bottom: 1.1rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 6vw, 3.55rem);
+      line-height: 1.15;
+      letter-spacing: -0.028em;
+      margin-bottom: 1.05rem;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.3vw, 1.22rem);
+      color: var(--text-muted);
+      max-width: 780px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .trust-bar {
+      max-width: fit-content;
+      margin: 0 auto;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: #c5d4ff;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      padding: 0.55rem 1rem;
+    }
+
+    .cards-3,
+    .steps-3 {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card i {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(0, 102, 255, 0.15);
+      color: #d3e4ff;
+      border: 1px solid rgba(0, 102, 255, 0.44);
+      margin-bottom: 0.9rem;
+      font-size: 1rem;
+    }
+
+    .card p {
+      color: #d5def7;
+      font-size: 0.98rem;
+    }
+
+    .problem .card {
+      min-height: 170px;
+    }
+
+    .solution {
+      background: linear-gradient(180deg, rgba(0, 102, 255, 0.08), transparent 75%);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .step {
+      position: relative;
+      padding-top: 0.2rem;
+    }
+
+    .step-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-bottom: 0.9rem;
+      box-shadow: 0 8px 18px rgba(0, 102, 255, 0.35);
+    }
+
+    .step h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .step p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .feature-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      padding: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-height: 92px;
+    }
+
+    .feature-box i {
+      color: #9ec0ff;
+      font-size: 1rem;
+    }
+
+    .feature-box span {
+      font-weight: 600;
+      color: #dce7ff;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .pricing-card {
+      border: 1px solid var(--line);
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .pricing-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .pricing-header h3 {
+      font-size: 1.2rem;
+    }
+
+    .popular-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      padding: 0.3rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 102, 255, 0.65);
+      color: #d8e6ff;
+      background: rgba(0, 102, 255, 0.18);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .price {
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .price span {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .price-copy {
+      color: #ccdbff;
+      font-size: 0.95rem;
+      min-height: 70px;
+    }
+
+    .pricing-card .btn {
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .pricing-card.highlight {
+      border-color: rgba(0, 102, 255, 0.55);
+      box-shadow: 0 24px 40px rgba(0, 102, 255, 0.2);
+      transform: translateY(-4px);
+    }
+
+    .pricing-note {
+      margin-top: 1.35rem;
+      text-align: center;
+      color: #bdd2ff;
+      font-size: 0.95rem;
+    }
+
+    .waitlist-wrap {
+      border: 1px solid rgba(0, 102, 255, 0.3);
+      background: linear-gradient(180deg, rgba(0, 102, 255, 0.12), rgba(16, 24, 49, 0.9));
+      border-radius: 18px;
+      padding: clamp(1.4rem, 4vw, 2.4rem);
+      text-align: center;
+      box-shadow: 0 26px 48px rgba(0, 0, 0, 0.35);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .waitlist-wrap h2 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .waitlist-wrap p {
+      color: #c6d6ff;
+      margin-bottom: 1.3rem;
+    }
+
+    .waitlist-form {
+      display: flex;
+      gap: 0.65rem;
+      max-width: 620px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .waitlist-form input {
+      flex: 1 1 280px;
+      min-height: 50px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.23);
+      background: rgba(10, 15, 30, 0.92);
+      color: #f4f8ff;
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .waitlist-form input:focus {
+      border-color: rgba(0, 102, 255, 0.95);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.2);
+    }
+
+    .waitlist-form button {
+      min-height: 50px;
+      padding-inline: 1.2rem;
+      border-radius: 999px;
+      border: none;
+    }
+
+    .form-message {
+      margin-top: 0.85rem;
+      min-height: 1.35rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .form-message.success {
+      color: var(--success);
+    }
+
+    .form-message.error {
+      color: var(--danger);
+    }
+
+    .trust-badges {
+      margin-top: 1.15rem;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      color: #d2deff;
+      font-size: 0.85rem;
+    }
+
+    .trust-badges span {
+      padding: 0.34rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(8, 13, 26, 0.9);
+    }
+
+    .footer-inner {
+      padding: 2.15rem 0 1.5rem;
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-tagline {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: #d6e3ff;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .copyright {
+      color: #8ea2d1;
+      font-size: 0.82rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 0.95rem;
+    }
+
+    @media (max-width: 980px) {
+      .cards-3,
+      .steps-3,
+      .feature-grid,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pricing-card.highlight {
+        transform: none;
+      }
+
+      .top-nav-inner {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0.75rem 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .section {
+        padding: 4.25rem 0;
+      }
+
+      .hero {
+        padding-top: 4.8rem;
+      }
+
+      .nav-links {
+        gap: 0.8rem;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .hero-actions {
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <a href="#top" class="logo-wrap" aria-label="Veridat home">
+        <span class="logo-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+        <span>
+          <span class="logo-name">Veridat</span>
+          <span class="logo-subtitle">by Compliance Core</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#about">About</a>
+      </nav>
+      <a href="#waitlist" class="btn btn-primary">Join Waitlist</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="section hero" data-animate>
+      <div class="container hero-inner">
+        <span class="pill"><i class="fa-solid fa-circle-check"></i> CMMC Level 2 Ready</span>
+        <h1>Stop Paying Consultants $30,000 to Write Your SSP</h1>
+        <p>
+          Veridat generates your complete System Security Plan and POA&amp;M documents automatically
+          — audit-ready in hours, not months.
+        </p>
+        <div class="hero-actions">
+          <a href="#waitlist" class="btn btn-primary">Join the Waitlist</a>
+          <a href="#solution" class="btn btn-outline">See How It Works</a>
+        </div>
+        <div class="trust-bar">Built for NIST 800-171 · CMMC Level 2 · DoD Contractors</div>
+      </div>
+    </section>
+
+    <section class="section problem" data-animate>
+      <div class="container">
+        <h2 class="section-title">The CMMC Compliance Nightmare Is Real</h2>
+        <div class="cards-3">
+          <article class="card">
+            <i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i>
+            <p>Consultants charge $15K–$50K just to write your SSP</p>
+          </article>
+          <article class="card">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <p>Documentation takes 3–6 months with manual processes</p>
+          </article>
+          <article class="card">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <p>One missing control can disqualify you from DoD contracts</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section solution" id="solution" data-animate>
+      <div class="container">
+        <h2 class="section-title">Veridat Does It Differently</h2>
+        <div class="steps-3">
+          <article class="card step">
+            <div class="step-number">1</div>
+            <h3>Answer Simple Questions</h3>
+            <p>Plain-English interview, no compliance jargon.</p>
+          </article>
+          <article class="card step">
+            <div class="step-number">2</div>
+            <h3>AI Maps Your Controls</h3>
+            <p>Automatically maps answers to all 110 NIST 800-171 requirements.</p>
+          </article>
+          <article class="card step">
+            <div class="step-number">3</div>
+            <h3>Download Audit-Ready Docs</h3>
+            <p>Professional SSP and POA&amp;M generated instantly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" data-animate>
+      <div class="container">
+        <h2 class="section-title">Everything You Need to Pass Your C3PAO Assessment</h2>
+        <div class="feature-grid">
+          <div class="feature-box">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI-Powered SSP Generator</span>
+          </div>
+          <div class="feature-box">
+            <i class="fa-solid fa-file-circle-check"></i>
+            <span>Automated POA&amp;M Creation</span>
+          </div>
+          <div class="feature-box">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>NIST 800-171 Control Mapping</span>
+          </div>
+          <div class="feature-box">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Compliance Gap Dashboard</span>
+          </div>
+          <div class="feature-box">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>One-Click PDF Export</span>
+          </div>
+          <div class="feature-box">
+            <i class="fa-solid fa-shield"></i>
+            <span>Ongoing Compliance Tracking</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing" data-animate>
+      <div class="container">
+        <h2 class="section-title">Simple, Transparent Pricing</h2>
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <div class="pricing-header">
+              <h3>Starter</h3>
+            </div>
+            <div class="price">$199<span>/month</span></div>
+            <p class="price-copy">1 SSP + POA&amp;M, up to 50 endpoints documented</p>
+            <a href="#waitlist" class="btn btn-primary">Join Waitlist</a>
+          </article>
+
+          <article class="pricing-card highlight">
+            <div class="pricing-header">
+              <h3>Growth</h3>
+              <span class="popular-tag">MOST POPULAR</span>
+            </div>
+            <div class="price">$399<span>/month</span></div>
+            <p class="price-copy">Unlimited documents, gap tracker, quarterly updates</p>
+            <a href="#waitlist" class="btn btn-primary">Join Waitlist</a>
+          </article>
+
+          <article class="pricing-card">
+            <div class="pricing-header">
+              <h3>Agency</h3>
+            </div>
+            <div class="price">$799<span>/month</span></div>
+            <p class="price-copy">Multi-client management, white-label reports, priority support</p>
+            <a href="#waitlist" class="btn btn-primary">Join Waitlist</a>
+          </article>
+        </div>
+        <p class="pricing-note">Founding member pricing — lock in 50% off at launch</p>
+      </div>
+    </section>
+
+    <section class="section" id="waitlist" data-animate>
+      <div class="container">
+        <div class="waitlist-wrap">
+          <h2>Get Early Access — Founding Member Pricing Available</h2>
+          <p>
+            Join 100+ defense contractors already on the waitlist. Lock in 50% off your first year.
+          </p>
+          <form class="waitlist-form" id="waitlist-form" novalidate>
+            <label for="email" class="sr-only" style="position:absolute;left:-9999px;">Email address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="you@company.com"
+              autocomplete="email"
+              required
+            >
+            <button type="submit" class="btn btn-primary">Claim My Spot</button>
+          </form>
+          <div class="form-message" id="form-message" role="status" aria-live="polite"></div>
+          <div class="trust-badges">
+            <span>No credit card required</span>
+            <span>Cancel anytime</span>
+            <span>SOC 2 in progress</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="about">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div>
+          <div class="logo-wrap">
+            <span class="logo-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+            <span>
+              <span class="logo-name">Veridat</span>
+              <span class="logo-subtitle">by Compliance Core</span>
+            </span>
+          </div>
+          <p class="footer-tagline">Making CMMC compliance accessible for every defense contractor</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Contact</a>
+        </nav>
+      </div>
+      <div class="copyright">© 2026 Compliance Core LLC. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const animated = document.querySelectorAll("[data-animate]");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+      animated.forEach((el) => observer.observe(el));
+
+      const form = document.getElementById("waitlist-form");
+      const emailInput = document.getElementById("email");
+      const message = document.getElementById("form-message");
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const email = emailInput.value.trim();
+
+        if (!emailRegex.test(email)) {
+          message.textContent = "Please enter a valid email address.";
+          message.classList.remove("success");
+          message.classList.add("error");
+          emailInput.setAttribute("aria-invalid", "true");
+          return;
+        }
+
+        message.textContent = "You're on the list! We'll be in touch soon.";
+        message.classList.remove("error");
+        message.classList.add("success");
+        emailInput.removeAttribute("aria-invalid");
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
