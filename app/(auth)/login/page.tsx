@@ -4,20 +4,16 @@ import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { useToast } from '@/components/ui/use-toast'
-import { Shield, Loader2 } from 'lucide-react'
+import { Shield, Loader2, Eye, EyeOff } from 'lucide-react'
 
 function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { toast } = useToast()
   const supabase = createClient()
 
   const redirectTo = searchParams.get('redirect') || '/dashboard'
@@ -25,123 +21,132 @@ function LoginForm() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setError('')
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
 
       if (error) {
-        toast({
-          title: 'Login Failed',
-          description: error.message,
-          variant: 'destructive',
-        })
+        setError(error.message)
         return
       }
 
-      toast({
-        title: 'Welcome back!',
-        description: 'You have successfully signed in.',
-      })
-
       router.push(redirectTo)
       router.refresh()
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: 'An unexpected error occurred. Please try again.',
-        variant: 'destructive',
-      })
+    } catch {
+      setError('An unexpected error occurred. Please try again.')
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
+    <div className="w-full max-w-md">
+      <div className="text-center mb-8">
         <div className="flex justify-center mb-4">
-          <Shield className="h-12 w-12 text-primary" />
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#0066ff' }}>
+            <Shield className="h-7 w-7 text-white" />
+          </div>
         </div>
-        <CardTitle className="text-2xl">Welcome Back</CardTitle>
-        <CardDescription>
-          Sign in to your Compliance Auditor account
-        </CardDescription>
-      </CardHeader>
-      <form onSubmit={handleLogin}>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
+        <h1 className="text-2xl font-bold text-white mb-1">Welcome back</h1>
+        <p className="text-slate-400 text-sm">Sign in to your Veridat account</p>
+      </div>
+
+      <div className="rounded-xl border p-8" style={{ backgroundColor: '#0d1526', borderColor: 'rgba(255,255,255,0.08)' }}>
+        <form onSubmit={handleLogin} className="space-y-5">
+          {error && (
+            <div className="p-3 rounded-lg text-sm" style={{ backgroundColor: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}>
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">Email address</label>
+            <input
               type="email"
-              placeholder="you@company.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@company.com"
               required
               disabled={isLoading}
+              className="w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-slate-500 outline-none focus:ring-2 transition-all"
+                  style={{ backgroundColor: '#131e33', border: '1px solid rgba(255,255,255,0.1)' }}
+              onFocus={(e) => (e.target.style.borderColor = '#0066ff')}
+              onBlur={(e) => (e.target.style.borderColor = 'rgba(255,255,255,0.1)')}
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={isLoading}
-            />
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                required
+                disabled={isLoading}
+                className="w-full px-3 py-2.5 pr-10 rounded-lg text-sm text-white placeholder-slate-500 outline-none transition-all"
+                style={{ backgroundColor: '#131e33', border: '1px solid rgba(255,255,255,0.1)' }}
+                onFocus={(e) => (e.target.style.borderColor = '#0066ff')}
+                onBlur={(e) => (e.target.style.borderColor = 'rgba(255,255,255,0.1)')}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <div className="flex justify-end mt-1.5">
+              <Link href="/auth/reset-password" className="text-xs hover:text-white transition-colors" style={{ color: '#60a5fa' }}>
+                Forgot password?
+              </Link>
+            </div>
           </div>
-        </CardContent>
-        <CardFooter className="flex flex-col gap-4">
-          <Button type="submit" className="w-full" disabled={isLoading}>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full py-3 rounded-lg text-white font-semibold text-sm transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+            style={{ backgroundColor: '#0066ff' }}
+          >
             {isLoading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Signing in...
               </>
             ) : (
               'Sign In'
             )}
-          </Button>
-          <p className="text-sm text-muted-foreground text-center">
-            Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-primary hover:underline font-medium">
-              Sign up
-            </Link>
-          </p>
-        </CardFooter>
-      </form>
-    </Card>
+          </button>
+        </form>
+      </div>
+
+      <p className="text-center text-slate-500 text-sm mt-6">
+        Don&apos;t have an account?{' '}
+        <Link href="/signup" className="font-medium hover:text-white transition-colors" style={{ color: '#60a5fa' }}>
+          Create free account
+        </Link>
+      </p>
+    </div>
   )
 }
 
 function LoginFallback() {
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <div className="flex justify-center mb-4">
-          <Shield className="h-12 w-12 text-primary" />
-        </div>
-        <CardTitle className="text-2xl">Welcome Back</CardTitle>
-        <CardDescription>
-          Sign in to your Compliance Auditor account
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex justify-center py-8">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </CardContent>
-    </Card>
+    <div className="w-full max-w-md">
+      <div className="rounded-xl border p-8 flex justify-center" style={{ backgroundColor: '#0d1526', borderColor: 'rgba(255,255,255,0.08)' }}>
+        <Loader2 className="h-8 w-8 animate-spin" style={{ color: '#0066ff' }} />
+      </div>
+    </div>
   )
 }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-50 to-blue-50 p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#0a0f1e' }}>
       <Suspense fallback={<LoginFallback />}>
         <LoginForm />
       </Suspense>

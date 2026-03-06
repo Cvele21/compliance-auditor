@@ -1,113 +1,250 @@
-# Compliance Auditor
+# Veridat — CMMC Compliance Platform
 
-AI-powered document compliance analysis application built with Next.js, Supabase, and OpenAI/Anthropic.
+**by Compliance Core** | [compliancecore.io](https://compliancecore.io)
 
-## Features
+Veridat is a full-stack SaaS platform that guides defense contractors through CMMC Level 2 compliance — from a plain-English assessment of all 110 NIST 800-171 controls to auto-generating audit-ready SSP and POA&M documents.
 
-- **Document Upload**: Support for PDF, Word documents (.docx), and text files
-- **AI-Powered Analysis**: Automatic compliance risk detection using OpenAI GPT-4 or Anthropic Claude
-- **Risk Detection**: Identifies PII, financial data exposure, GDPR/CCPA issues, security vulnerabilities, and contract risks
-- **User Authentication**: Secure authentication with Supabase Auth
-- **Dashboard**: Overview of all documents and compliance status
-- **Detailed Reports**: Risk flags with severity ratings and actionable recommendations
+---
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS, Shadcn UI
-- **Backend**: Next.js API Routes
-- **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
-- **Authentication**: Supabase Auth
-- **AI Providers**: OpenAI GPT-4, Anthropic Claude
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS + custom design system |
+| UI Components | shadcn/ui (Radix UI primitives) |
+| Database & Auth | Supabase |
+| Payments | Stripe |
+| Email | Resend |
+| Deployment | Vercel |
 
-## Getting Started
+---
 
-### Prerequisites
+## Quick Start
 
-- Node.js 18+
-- npm
-- Supabase account
-- OpenAI API key and/or Anthropic API key
+### 1. Clone the repository
 
-### Quick start (new project setup)
+```bash
+git clone <your-repo-url>
+cd veridat
+```
 
-1. Clone and enter the repository:
-   ```bash
-   git clone <your-repo-url>
-   cd <your-repo-directory>
-   ```
+### 2. Install dependencies
 
-2. Run the bootstrap script:
-   ```bash
-   bash scripts/bootstrap.sh
-   ```
+```bash
+npm install
+```
 
-3. Update `.env.local` with real values:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-   OPENAI_API_KEY=your_openai_api_key
-   ANTHROPIC_API_KEY=your_anthropic_api_key
-   ```
+### 3. Set up environment variables
 
-4. Set up the database by running `supabase/schema.sql` in Supabase SQL Editor.
+Copy `.env.local` and fill in your real keys:
 
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
+```bash
+cp .env.local .env.local
+```
 
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
+Required variables:
+- `NEXT_PUBLIC_SUPABASE_URL` — from Supabase → Project Settings → API
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — from Supabase → Project Settings → API
+- `SUPABASE_SERVICE_ROLE_KEY` — from Supabase → Project Settings → API
+- `STRIPE_SECRET_KEY` — from Stripe Dashboard → Developers → API Keys
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Stripe publishable key
+- `STRIPE_WEBHOOK_SECRET` — from Stripe webhook setup
+- `RESEND_API_KEY` — from Resend → API Keys
+
+### 4. Set up the database
+
+In Supabase → SQL Editor, run:
+
+```sql
+-- Run this file:
+supabase/migrations/002_veridat_tables.sql
+```
+
+This creates:
+- `profiles` — user profile data with company name and role
+- `assessments` — CMMC assessment answers and scores (JSONB)
+- `documents` — generated SSP and POA&M metadata
+- `subscriptions` — Stripe subscription tracking
+- `email_logs` — transactional email audit log
+
+### 5. Start the development server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)
+
+---
 
 ## Project Structure
 
 ```
-.
-├── app/
-│   ├── (auth)/           # Auth pages (login, signup)
-│   ├── (dashboard)/      # Protected dashboard pages
-│   ├── api/              # API routes
-│   └── auth/             # Auth callback handler
-├── components/
-│   ├── ui/               # Shadcn UI components
-│   └── ...               # Custom components
-├── lib/
-│   ├── ai/               # AI provider integrations
-│   ├── parsers/          # Document parsers (PDF, DOCX, TXT)
-│   └── supabase/         # Supabase client configurations
-├── scripts/
-│   └── bootstrap.sh      # First-time setup helper
-├── supabase/
-│   └── schema.sql        # Database schema
-└── types/
-    └── index.ts          # TypeScript type definitions
+/app
+  /                    → Landing page (marketing)
+  /(auth)
+    /login             → Sign in page
+    /signup            → Create account (name, company, email)
+  /auth
+    /callback          → Supabase OAuth callback
+    /reset-password    → Password reset
+  /(dashboard)         → Protected dashboard layout
+    /page.tsx          → Main dashboard with compliance score
+  /assessment          → CMMC questionnaire (14 steps)
+  /documents           → SSP/POA&M generation and download
+  /settings            → Account and billing management
+  /dashboard/gaps      → Gap tracker (POA&M items)
+  /admin               → Internal admin panel (admin role only)
+  /api
+    /billing/checkout  → Stripe checkout session creation
+    /billing/cancel    → Cancel subscription
+    /webhooks/stripe   → Stripe webhook handler
+
+/components
+  /navbar.tsx          → Top navigation with user menu
+  /sidebar.tsx         → Left sidebar with CMMC nav links
+  /ui/                 → shadcn/ui components
+
+/lib
+  /supabase/           → Supabase client (browser, server, middleware)
+  /stripe/             → Stripe config and plan definitions
+  /email/              → Resend email templates and send helper
+  /cmmc/               → CMMC control families data (all 14 families)
+  /types/              → TypeScript type definitions
+
+/supabase
+  /migrations/         → SQL migration files
 ```
 
-## Usage
+---
 
-1. **Sign Up/Login**: Create an account or sign in
-2. **Upload Documents**: Navigate to Upload and drag & drop your files
-3. **View Analysis**: Documents are automatically analyzed after upload
-4. **Review Risks**: Click on a document to see detailed risk findings
-5. **Configure AI**: Go to Settings to switch between OpenAI and Anthropic
+## Features Built
 
-## API Routes
+### Phase 1 — Foundation
+- Dark navy design system (#0a0f1e, #0d1526, #0066ff)
+- Full responsive landing page with pricing
+- Supabase authentication (signup with company name, login, password reset)
+- Route protection via middleware
 
-- `POST /api/upload` - Upload and process a document
-- `POST /api/analyze` - Trigger AI analysis on a document
-- `GET /api/documents` - List user's documents
-- `DELETE /api/documents?id=<id>` - Delete a document
-- `POST /api/reanalyze` - Re-run analysis on a document
+### Phase 2 — Authentication
+- Signup with full name + company name + email
+- Login with show/hide password
+- Password reset via email
+- Auto-create user profile on signup (Supabase trigger)
 
-## Security
+### Phase 3 — Dashboard
+- Welcome card with user's name and company
+- Circular progress score ring (0/110 controls)
+- Quick action cards (Assessment, Documents, Gaps)
+- 4-stat row (controls completed, docs generated, open gaps, compliance level)
+- Recent activity feed with empty states
 
-- Row Level Security (RLS) ensures users can only access their own data
-- Files are stored in private Supabase Storage buckets
-- API keys are kept server-side only
-- Authentication is required for all protected routes
+### Phase 4 — CMMC Assessment Engine
+- 14-step wizard with all 110 NIST 800-171 controls mapped to plain English
+- Answer options: Yes / Partial / No / N/A
+- Optional notes field per question
+- Auto-save to Supabase on every answer
+- Step progress tabs + overall progress bar
+- Review screen with score preview before submission
+- Scoring: Yes = 1pt, Partial = 0.5pt, No = 0pt
 
-## License
+### Phase 5 — Document Generator
+- SSP and POA&M generation UI
+- Score summary cards
+- Document history with download tracking
+- Generates document record in Supabase
 
-MIT
+### Phase 6 — Stripe Billing
+- 3 subscription tiers: Starter ($199), Growth ($399), Agency ($799)
+- Stripe Checkout session creation
+- Cancel at period end
+- Webhook handler for: checkout.session.completed, subscription.updated, subscription.deleted, invoice.payment_failed
+
+### Phase 7 — Email System
+- 5 email templates (welcome, assessment complete, document ready, payment failed, monthly reminder)
+- Professional HTML emails with Veridat dark branding
+- Resend integration via `lib/email/send.ts`
+
+### Phase 8 — Admin Panel
+- Protected by `role = 'admin'` check in profiles table
+- Key metrics: users, subscriptions, assessments, documents
+- MRR estimate
+- Recent users table
+- Recent assessments table
+
+---
+
+## Stripe Setup
+
+### Create products in Stripe Dashboard
+
+1. Go to Stripe → Products → Add Product
+2. Create three products:
+   - **Veridat Starter** — $199/month recurring
+   - **Veridat Growth** — $399/month recurring  
+   - **Veridat Agency** — $799/month recurring
+3. Copy the Price IDs into `.env.local`
+
+### Webhook setup (local development)
+
+```bash
+# Install Stripe CLI
+stripe login
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+
+This gives you a webhook secret. Add it as `STRIPE_WEBHOOK_SECRET`.
+
+### Webhook setup (production)
+
+In Stripe Dashboard → Webhooks → Add endpoint:
+- URL: `https://your-domain.com/api/webhooks/stripe`
+- Events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`
+
+---
+
+## Make Yourself Admin
+
+In Supabase SQL Editor:
+
+```sql
+UPDATE profiles SET role = 'admin' WHERE user_id = 'your-user-uuid';
+-- Or if logged in via Supabase:
+UPDATE profiles SET role = 'admin' WHERE user_id = auth.uid();
+```
+
+---
+
+## Deployment (Vercel)
+
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel
+
+# Add environment variables
+vercel env add NEXT_PUBLIC_SUPABASE_URL
+# (repeat for all .env.local variables)
+```
+
+---
+
+## Build Timeline
+
+| Week | Phase | Status |
+|---|---|---|
+| Week 1 | Landing page + project setup | ✅ Complete |
+| Week 2 | Authentication | ✅ Complete |
+| Week 3 | Dashboard | ✅ Complete |
+| Week 4-5 | Assessment engine | ✅ Complete |
+| Week 6 | SSP Generator | ✅ Complete |
+| Week 7 | Stripe billing | ✅ Complete |
+| Week 8 | Emails + Admin | ✅ Complete |
+
+---
+
+*Veridat by Compliance Core — NIST SP 800-171 Rev 2 · CMMC Level 2*
