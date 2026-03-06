@@ -1,113 +1,194 @@
-# Compliance Auditor
+# Veridat by Compliance Core
 
-AI-powered document compliance analysis application built with Next.js, Supabase, and OpenAI/Anthropic.
+**CMMC Level 2 Compliance Documentation Platform for Defense Contractors**
 
-## Features
+Veridat guides defense contractors through CMMC Level 2 compliance with a plain-English questionnaire, automated SSP/POA&M generation, and audit-ready documentation.
 
-- **Document Upload**: Support for PDF, Word documents (.docx), and text files
-- **AI-Powered Analysis**: Automatic compliance risk detection using OpenAI GPT-4 or Anthropic Claude
-- **Risk Detection**: Identifies PII, financial data exposure, GDPR/CCPA issues, security vulnerabilities, and contract risks
-- **User Authentication**: Secure authentication with Supabase Auth
-- **Dashboard**: Overview of all documents and compliance status
-- **Detailed Reports**: Risk flags with severity ratings and actionable recommendations
+---
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS, Shadcn UI
-- **Backend**: Next.js API Routes
-- **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
-- **Authentication**: Supabase Auth
-- **AI Providers**: OpenAI GPT-4, Anthropic Claude
+| Technology | Role |
+|---|---|
+| **Next.js 14** (App Router) | Full-stack framework |
+| **TypeScript** | Type safety |
+| **Tailwind CSS** | Styling (dark navy theme) |
+| **Supabase** | Database, authentication, storage |
+| **Stripe** | Subscription billing |
+| **Resend** | Transactional emails |
+| **shadcn/ui** | UI component library |
 
-## Getting Started
+---
 
-### Prerequisites
+## Setup Instructions
 
-- Node.js 18+
-- npm
-- Supabase account
-- OpenAI API key and/or Anthropic API key
+### 1. Clone & Install
 
-### Quick start (new project setup)
+```bash
+git clone <your-repo>
+cd veridat
+npm install
+```
 
-1. Clone and enter the repository:
-   ```bash
-   git clone <your-repo-url>
-   cd <your-repo-directory>
+### 2. Set Up Supabase
+
+1. Create a project at [supabase.com](https://supabase.com)
+2. Go to **SQL Editor** and run the migration:
+   ```sql
+   -- Copy and paste: supabase/migrations/001_veridat_schema.sql
    ```
+3. Copy your project URL and API keys from **Project Settings → API**
 
-2. Run the bootstrap script:
-   ```bash
-   bash scripts/bootstrap.sh
-   ```
+### 3. Set Up Stripe
 
-3. Update `.env.local` with real values:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-   OPENAI_API_KEY=your_openai_api_key
-   ANTHROPIC_API_KEY=your_anthropic_api_key
-   ```
+1. Create an account at [stripe.com](https://stripe.com)
+2. Create three products in test mode:
+   - **Starter**: $199/month
+   - **Growth**: $399/month
+   - **Agency**: $799/month
+3. Note the Price IDs for each product
+4. Set up webhook endpoint: `https://your-domain.com/api/webhooks/stripe`
+   - Listen for: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`
 
-4. Set up the database by running `supabase/schema.sql` in Supabase SQL Editor.
+**Test webhooks locally:**
+```bash
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
 
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
+### 4. Set Up Resend
 
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
+1. Create an account at [resend.com](https://resend.com)
+2. Verify your sending domain
+3. Create an API key
+
+### 5. Configure Environment Variables
+
+Copy `.env.local` and fill in your values:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+
+STRIPE_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_STARTER_PRICE_ID=price_...
+STRIPE_GROWTH_PRICE_ID=price_...
+STRIPE_AGENCY_PRICE_ID=price_...
+
+RESEND_API_KEY=re_...
+
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+### 6. Run Development Server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
 
 ## Project Structure
 
 ```
-.
-├── app/
-│   ├── (auth)/           # Auth pages (login, signup)
-│   ├── (dashboard)/      # Protected dashboard pages
-│   ├── api/              # API routes
-│   └── auth/             # Auth callback handler
-├── components/
-│   ├── ui/               # Shadcn UI components
-│   └── ...               # Custom components
-├── lib/
-│   ├── ai/               # AI provider integrations
-│   ├── parsers/          # Document parsers (PDF, DOCX, TXT)
-│   └── supabase/         # Supabase client configurations
-├── scripts/
-│   └── bootstrap.sh      # First-time setup helper
-├── supabase/
-│   └── schema.sql        # Database schema
-└── types/
-    └── index.ts          # TypeScript type definitions
+/app
+  /                     Landing page
+  /auth
+    /login              Sign in page
+    /signup             Create account (with company name)
+    /reset-password     Password reset
+  /dashboard            Main dashboard (protected)
+  /assessment           CMMC Level 2 questionnaire (14 domains)
+  /documents            SSP and POA&M management
+  /settings             Account + billing settings
+  /admin                Admin panel (role=admin only)
+  /api
+    /assessment         Assessment CRUD
+    /billing/cancel     Cancel subscription
+    /webhooks/stripe    Stripe webhook handler
+
+/components
+  /layout               AppNav (top navigation)
+  /ui                   shadcn/ui components
+
+/lib
+  /assessment           CMMC questions + scoring logic
+  /email                Resend email templates
+  /stripe               Stripe configuration
+  /supabase             Client and server Supabase clients
+  /types                TypeScript type definitions
+
+/supabase
+  /migrations           SQL schema (run in Supabase SQL Editor)
 ```
 
-## Usage
+---
 
-1. **Sign Up/Login**: Create an account or sign in
-2. **Upload Documents**: Navigate to Upload and drag & drop your files
-3. **View Analysis**: Documents are automatically analyzed after upload
-4. **Review Risks**: Click on a document to see detailed risk findings
-5. **Configure AI**: Go to Settings to switch between OpenAI and Anthropic
+## Database Schema
 
-## API Routes
+The migration in `supabase/migrations/001_veridat_schema.sql` creates:
 
-- `POST /api/upload` - Upload and process a document
-- `POST /api/analyze` - Trigger AI analysis on a document
-- `GET /api/documents` - List user's documents
-- `DELETE /api/documents?id=<id>` - Delete a document
-- `POST /api/reanalyze` - Re-run analysis on a document
+| Table | Purpose |
+|---|---|
+| `profiles` | User profiles with company info and role |
+| `assessments` | CMMC questionnaire answers and scores |
+| `veridat_documents` | Generated SSP and POA&M metadata |
+| `subscriptions` | Stripe subscription tracking |
+| `email_logs` | Transactional email audit log |
 
-## Security
+### Make Yourself Admin
 
-- Row Level Security (RLS) ensures users can only access their own data
-- Files are stored in private Supabase Storage buckets
-- API keys are kept server-side only
-- Authentication is required for all protected routes
+After signing up, run this in the Supabase SQL Editor:
 
-## License
+```sql
+UPDATE profiles SET role = 'admin'
+WHERE user_id = (SELECT id FROM auth.users WHERE email = 'your@email.com');
+```
 
-MIT
+---
+
+## Subscription Plans
+
+| Plan | Price | Features |
+|---|---|---|
+| **Starter** | $199/mo | 1 assessment, 1 SSP/month |
+| **Growth** | $399/mo | Unlimited assessments + downloads, gap tracker |
+| **Agency** | $799/mo | 10 client orgs, white-label PDFs, priority support |
+
+---
+
+## Deployment (Vercel)
+
+1. Push to GitHub
+2. Connect repo to [vercel.com](https://vercel.com)
+3. Add all environment variables in Vercel dashboard
+4. Deploy — it's automatic from your main branch
+
+---
+
+## CMMC Coverage
+
+The assessment covers all **14 NIST 800-171 control families** (110 controls total):
+
+- AC — Access Control (22)
+- AT — Awareness and Training (3)
+- AU — Audit and Accountability (9)
+- CM — Configuration Management (9)
+- IA — Identification and Authentication (11)
+- IR — Incident Response (3)
+- MA — Maintenance (6)
+- MP — Media Protection (9)
+- PS — Personnel Security (2)
+- PE — Physical Protection (6)
+- RA — Risk Assessment (3)
+- CA — Security Assessment (4)
+- SC — System and Communications Protection (16)
+- SI — System and Information Integrity (7)
+
+---
+
+Built by **Compliance Core** · [compliancecore.io](https://compliancecore.io)

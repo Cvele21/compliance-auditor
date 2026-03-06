@@ -1,186 +1,147 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import { Button } from '@/components/ui/button'
+import { ArrowLeft, FileText, Download, Calendar, CheckCircle2 } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-import { AnalysisPanel } from '@/components/analysis-panel'
-import { formatDate, formatFileSize } from '@/lib/utils'
-import { 
-  ArrowLeft, 
-  FileText, 
-  Calendar, 
-  HardDrive,
-  Download,
-  Trash2,
-  RefreshCw
-} from 'lucide-react'
-import { DeleteDocumentButton } from './delete-button'
-import { ReanalyzeButton } from './reanalyze-button'
 
-interface DocumentDetailPageProps {
+interface DocumentPageProps {
   params: Promise<{ id: string }>
 }
 
-export default async function DocumentDetailPage({ params }: DocumentDetailPageProps) {
+export default async function DocumentDetailPage({ params }: DocumentPageProps) {
   const { id } = await params
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Fetch document with analysis and risk flags
-  const { data: document, error } = await supabase
-    .from('documents')
-    .select(`
-      *,
-      analyses (
-        *,
-        risk_flags (*)
-      )
-    `)
+  const { data: doc, error } = await supabase
+    .from('veridat_documents')
+    .select('*, assessments(score, completed_at, answers)')
     .eq('id', id)
     .eq('user_id', user?.id)
     .single()
 
-  if (error || !document) {
-    notFound()
-  }
+  if (error || !doc) notFound()
 
-  const latestAnalysis = document.analyses?.[0]
-
-  const getFileTypeLabel = () => {
-    switch (document.file_type) {
-      case 'application/pdf':
-        return 'PDF Document'
-      case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-        return 'Word Document'
-      case 'text/plain':
-        return 'Text File'
-      default:
-        return 'Document'
-    }
-  }
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name, company_name')
+    .eq('user_id', user?.id)
+    .single()
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-4">
+    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
+      <div className="flex items-center gap-3">
         <Link href="/documents">
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" style={{ color: '#94a3b8' }}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
         </Link>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-2xl font-bold text-slate-900 truncate">
-            {document.filename}
+        <div>
+          <h1 className="text-2xl font-bold text-white">
+            {doc.type === 'SSP' ? 'System Security Plan' : 'Plan of Action & Milestones'}
           </h1>
-          <p className="text-muted-foreground">
-            Document analysis and compliance report
+          <p className="text-sm" style={{ color: '#94a3b8' }}>
+            Generated {new Date(doc.generated_at).toLocaleDateString()}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <ReanalyzeButton documentId={document.id} />
-          <DeleteDocumentButton documentId={document.id} />
+        <Button
+          className="ml-auto font-semibold gap-2"
+          style={{ backgroundColor: '#0066ff' }}
+        >
+          <Download className="h-4 w-4" />
+          Download PDF
+        </Button>
+      </div>
+
+      {/* Document Preview */}
+      <div
+        className="rounded-xl border overflow-hidden"
+        style={{ backgroundColor: '#0d1526', borderColor: 'rgba(255,255,255,0.08)' }}
+      >
+        {/* Cover Page */}
+        <div
+          className="p-8 text-center border-b"
+          style={{ background: 'linear-gradient(135deg, #0d1526 0%, #0a1020 100%)', borderColor: 'rgba(255,255,255,0.06)' }}
+        >
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl mb-4"
+            style={{ backgroundColor: 'rgba(0,102,255,0.15)', border: '1px solid rgba(0,102,255,0.3)' }}>
+            <FileText className="h-7 w-7" style={{ color: '#0066ff' }} />
+          </div>
+          <h2 className="text-xl font-bold text-white mb-2">System Security Plan</h2>
+          <p className="text-sm mb-4" style={{ color: '#94a3b8' }}>
+            NIST SP 800-171 Rev 2 — CUI Protection
+          </p>
+          <div className="inline-flex flex-col items-center gap-1">
+            <p className="text-xs px-3 py-1 rounded-full" style={{ backgroundColor: 'rgba(0,102,255,0.1)', color: '#60a5fa' }}>
+              CUI — Controlled Unclassified Information
+            </p>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-4 max-w-sm mx-auto text-left">
+            <div>
+              <p className="text-xs font-medium" style={{ color: '#64748b' }}>System Owner</p>
+              <p className="text-sm text-white">{profile?.full_name || 'N/A'}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium" style={{ color: '#64748b' }}>Organization</p>
+              <p className="text-sm text-white">{profile?.company_name || 'N/A'}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium" style={{ color: '#64748b' }}>Date Prepared</p>
+              <p className="text-sm text-white">{new Date(doc.generated_at).toLocaleDateString()}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium" style={{ color: '#64748b' }}>Compliance Score</p>
+              <p className="text-sm font-bold" style={{ color: '#22c55e' }}>
+                {doc.assessments?.score ?? '--'}%
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Table of Contents Preview */}
+        <div className="p-6">
+          <h3 className="text-sm font-semibold uppercase tracking-wider mb-4" style={{ color: '#64748b' }}>
+            Document Sections
+          </h3>
+          <div className="space-y-2">
+            {[
+              'Section 1 — System Overview',
+              'Section 2 — System Environment & Network Description',
+              'Section 3 — Control Implementation (110 Controls)',
+              'Section 4 — Plan of Action & Milestones (POA&M)',
+              'Section 5 — Signature Page',
+            ].map((section, i) => (
+              <div
+                key={section}
+                className="flex items-center gap-3 py-3 border-b"
+                style={{ borderColor: 'rgba(255,255,255,0.04)' }}
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: '#0066ff' }} />
+                <span className="text-sm text-white">{section}</span>
+                <span className="ml-auto text-xs" style={{ color: '#475569' }}>Auto-generated</span>
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="mt-6 rounded-lg p-4 flex items-center gap-3"
+            style={{ backgroundColor: 'rgba(0,102,255,0.05)', border: '1px solid rgba(0,102,255,0.15)' }}
+          >
+            <Calendar className="h-4 w-4 shrink-0" style={{ color: '#0066ff' }} />
+            <p className="text-sm" style={{ color: '#94a3b8' }}>
+              This document was generated using your assessment responses and is ready for submission to your C3PAO assessor.
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Document Info Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Document Information</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <FileText className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">File Type</p>
-                <p className="font-medium">{getFileTypeLabel()}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <HardDrive className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">File Size</p>
-                <p className="font-medium">{formatFileSize(document.file_size)}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Calendar className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Uploaded</p>
-                <p className="font-medium">{formatDate(document.created_at)}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <RefreshCw className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Status</p>
-                <Badge 
-                  variant={document.status === 'completed' ? 'default' : 'secondary'}
-                  className="mt-1"
-                >
-                  {document.status.charAt(0).toUpperCase() + document.status.slice(1)}
-                </Badge>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Analysis Results */}
-      {latestAnalysis ? (
-        <AnalysisPanel analysis={latestAnalysis} />
-      ) : document.status === 'analyzing' ? (
-        <Card>
-          <CardContent className="text-center py-12">
-            <RefreshCw className="h-12 w-12 text-primary mx-auto mb-4 animate-spin" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">
-              Analysis in Progress
-            </h3>
-            <p className="text-muted-foreground">
-              Your document is being analyzed. This usually takes a few moments.
-            </p>
-          </CardContent>
-        </Card>
-      ) : document.status === 'failed' ? (
-        <Card>
-          <CardContent className="text-center py-12">
-            <div className="p-3 bg-red-100 rounded-full w-fit mx-auto mb-4">
-              <FileText className="h-8 w-8 text-red-600" />
-            </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">
-              Analysis Failed
-            </h3>
-            <p className="text-muted-foreground mb-4">
-              We encountered an error while analyzing this document.
-            </p>
-            <ReanalyzeButton documentId={document.id} />
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardContent className="text-center py-12">
-            <FileText className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">
-              No Analysis Available
-            </h3>
-            <p className="text-muted-foreground">
-              This document has not been analyzed yet.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+      <div className="text-center">
+        <p className="text-xs" style={{ color: '#475569' }}>
+          Generated by Veridat · compliancecore.io · NIST SP 800-171 Rev 2
+        </p>
+      </div>
     </div>
   )
 }
