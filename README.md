@@ -1,113 +1,137 @@
-# Compliance Auditor
+# Veridat — CMMC Compliance Platform
 
-AI-powered document compliance analysis application built with Next.js, Supabase, and OpenAI/Anthropic.
+**By Compliance Core**
 
-## Features
-
-- **Document Upload**: Support for PDF, Word documents (.docx), and text files
-- **AI-Powered Analysis**: Automatic compliance risk detection using OpenAI GPT-4 or Anthropic Claude
-- **Risk Detection**: Identifies PII, financial data exposure, GDPR/CCPA issues, security vulnerabilities, and contract risks
-- **User Authentication**: Secure authentication with Supabase Auth
-- **Dashboard**: Overview of all documents and compliance status
-- **Detailed Reports**: Risk flags with severity ratings and actionable recommendations
+Veridat automates CMMC Level 2 compliance for defense contractors. Answer plain-English questions about your security practices, and get an audit-ready System Security Plan (SSP) generated automatically.
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS, Shadcn UI
-- **Backend**: Next.js API Routes
-- **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
-- **Authentication**: Supabase Auth
-- **AI Providers**: OpenAI GPT-4, Anthropic Claude
+- **Next.js 14** — App Router, React Server Components
+- **TypeScript** — Full type safety
+- **Tailwind CSS** — Utility-first styling with dark navy theme
+- **Supabase** — Database, authentication, row-level security
+- **Stripe** — Subscription billing (Starter $199/mo, Growth $399/mo, Agency $799/mo)
+- **Resend** — Transactional emails
+- **shadcn/ui** — UI component library
+- **@react-pdf/renderer** — PDF generation for SSP documents
+
+## Features
+
+- **CMMC Assessment** — 14-step questionnaire covering all 110 NIST 800-171 controls
+- **SSP Generator** — Auto-generated System Security Plan as downloadable PDF
+- **POA&M Tracking** — Plan of Action & Milestones for compliance gaps
+- **Subscription Billing** — Three-tier pricing with Stripe integration
+- **Admin Panel** — User management, revenue tracking, assessment analytics
+- **Email System** — Welcome, assessment complete, document ready, payment failed notifications
 
 ## Getting Started
 
-### Prerequisites
+### 1. Clone and install dependencies
 
-- Node.js 18+
-- npm
-- Supabase account
-- OpenAI API key and/or Anthropic API key
+```bash
+git clone <your-repo-url>
+cd veridat
+npm install
+```
 
-### Quick start (new project setup)
+### 2. Set up environment variables
 
-1. Clone and enter the repository:
-   ```bash
-   git clone <your-repo-url>
-   cd <your-repo-directory>
-   ```
+Copy `.env.example` to `.env.local` and fill in your keys:
 
-2. Run the bootstrap script:
-   ```bash
-   bash scripts/bootstrap.sh
-   ```
+```bash
+cp .env.example .env.local
+```
 
-3. Update `.env.local` with real values:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-   OPENAI_API_KEY=your_openai_api_key
-   ANTHROPIC_API_KEY=your_anthropic_api_key
-   ```
+Required variables:
+- `NEXT_PUBLIC_SUPABASE_URL` — Your Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anon/public key
+- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service role key (server-side only)
+- `STRIPE_SECRET_KEY` — Stripe secret key
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Stripe publishable key
+- `STRIPE_WEBHOOK_SECRET` — Stripe webhook signing secret
+- `RESEND_API_KEY` — Resend API key
+- `NEXT_PUBLIC_APP_URL` — Your app URL (http://localhost:3000 for local dev)
 
-4. Set up the database by running `supabase/schema.sql` in Supabase SQL Editor.
+### 3. Set up Supabase database
 
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
+Go to your Supabase project → SQL Editor → paste and run `supabase/schema.sql`.
 
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
+This creates:
+- `profiles` — User profiles with company info
+- `assessments` — CMMC assessment responses and scores
+- `documents` — Generated SSP and POA&M records
+- `subscriptions` — Stripe subscription data
+- `email_logs` — Email delivery tracking
+- Row-level security policies
+- Automatic profile creation on signup
+
+### 4. Set up Stripe (test mode)
+
+Listen for webhooks locally:
+
+```bash
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+
+Create products in Stripe Dashboard matching the three tiers (Starter, Growth, Agency).
+
+### 5. Run the development server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### 6. Make yourself admin
+
+After your first signup, run this in Supabase SQL Editor:
+
+```sql
+UPDATE profiles SET role = 'admin' WHERE user_id = 'YOUR_USER_ID';
+```
+
+Then navigate to `/admin` to access the admin panel.
 
 ## Project Structure
 
 ```
-.
-├── app/
-│   ├── (auth)/           # Auth pages (login, signup)
-│   ├── (dashboard)/      # Protected dashboard pages
-│   ├── api/              # API routes
-│   └── auth/             # Auth callback handler
-├── components/
-│   ├── ui/               # Shadcn UI components
-│   └── ...               # Custom components
-├── lib/
-│   ├── ai/               # AI provider integrations
-│   ├── parsers/          # Document parsers (PDF, DOCX, TXT)
-│   └── supabase/         # Supabase client configurations
-├── scripts/
-│   └── bootstrap.sh      # First-time setup helper
-├── supabase/
-│   └── schema.sql        # Database schema
-└── types/
-    └── index.ts          # TypeScript type definitions
+/app
+  /auth/login, /signup, /reset-password  — Authentication pages
+  /dashboard                              — Main dashboard with compliance overview
+  /assessment                             — CMMC Level 2 questionnaire
+  /documents                              — SSP and POA&M generation/download
+  /settings                               — Account and billing management
+  /admin                                  — Admin panel (admin role only)
+  /api/webhooks/stripe                    — Stripe webhook handler
+  /api/assessment                         — Assessment CRUD API
+  /api/documents                          — Document CRUD API
+  /api/billing/checkout                   — Stripe checkout session API
+/components
+  /ui                                     — shadcn/ui base components
+  /layout                                 — Navbar, auth provider, loading spinner
+  /dashboard                              — Dashboard widgets
+  /assessment                             — Questionnaire step, question card, review
+  /documents                              — SSP generator, PDF document
+  /admin                                  — Admin panel components
+/lib
+  /supabase                               — Client, server, and middleware configs
+  /stripe                                 — Stripe config and helper functions
+  /email                                  — Resend email templates and sender
+  /assessment                             — Control families data and scoring logic
+  /types                                  — TypeScript type definitions
 ```
 
-## Usage
+## Deployment
 
-1. **Sign Up/Login**: Create an account or sign in
-2. **Upload Documents**: Navigate to Upload and drag & drop your files
-3. **View Analysis**: Documents are automatically analyzed after upload
-4. **Review Risks**: Click on a document to see detailed risk findings
-5. **Configure AI**: Go to Settings to switch between OpenAI and Anthropic
+Deploy to Vercel:
 
-## API Routes
+```bash
+vercel
+```
 
-- `POST /api/upload` - Upload and process a document
-- `POST /api/analyze` - Trigger AI analysis on a document
-- `GET /api/documents` - List user's documents
-- `DELETE /api/documents?id=<id>` - Delete a document
-- `POST /api/reanalyze` - Re-run analysis on a document
-
-## Security
-
-- Row Level Security (RLS) ensures users can only access their own data
-- Files are stored in private Supabase Storage buckets
-- API keys are kept server-side only
-- Authentication is required for all protected routes
+Add all environment variables in the Vercel dashboard under Settings → Environment Variables.
 
 ## License
 
-MIT
+Proprietary. All rights reserved by Compliance Core.
