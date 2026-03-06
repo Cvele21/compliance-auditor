@@ -18,69 +18,58 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // U.S. Coast Guard Blue Theme - CMMC Compliant
-        primary: {
-          DEFAULT: "#003087",  // Coast Guard Blue
-          foreground: "#ffffff",
-          50: "#e6f0ff",
-          100: "#b3d1ff",
-          200: "#80b3ff",
-          300: "#4d94ff",
-          400: "#1a75ff",
-          500: "#0056e6",
-          600: "#0044b3",
-          700: "#003087",  // Coast Guard Blue
-          800: "#002366",
-          900: "#001744",
-        },
-        secondary: {
-          DEFAULT: "#0056b3",  // Lighter Coast Guard Blue
-          foreground: "#ffffff",
-        },
-        accent: {
-          DEFAULT: "#c8102e",  // Coast Guard Red for accents
-          foreground: "#ffffff",
-        },
-        background: "#f8fafc",
-        foreground: "#0f172a",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
         card: {
-          DEFAULT: "#ffffff",
-          foreground: "#0f172a",
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
         },
         popover: {
-          DEFAULT: "#ffffff",
-          foreground: "#0f172a",
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
         },
         muted: {
-          DEFAULT: "#f1f5f9",
-          foreground: "#64748b",
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
         },
         destructive: {
-          DEFAULT: "#c8102e",  // Coast Guard Red
-          foreground: "#ffffff",
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
         },
-        border: "#e2e8f0",
-        input: "#e2e8f0",
-        ring: "#003087",  // Coast Guard Blue
-        // Risk level colors - NIST compliant visual indicators
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        // Veridat brand colors
+        veridat: {
+          bg: "#0a0f1e",
+          card: "#0d1526",
+          blue: "#0066ff",
+          "blue-light": "#3385ff",
+          "blue-dark": "#0052cc",
+        },
         risk: {
-          low: "#22c55e",      // Green - Compliant
-          medium: "#eab308",   // Yellow - Attention needed
-          high: "#f97316",     // Orange - High priority
-          critical: "#c8102e", // Red - Critical/Immediate action
-        },
-        // Additional Coast Guard colors
-        coastguard: {
-          blue: "#003087",
-          red: "#c8102e",
-          gold: "#ffc72c",
-          white: "#ffffff",
+          low: "#22c55e",
+          medium: "#eab308",
+          high: "#f97316",
+          critical: "#ef4444",
         },
       },
       borderRadius: {
-        lg: "0.5rem",
-        md: "calc(0.5rem - 2px)",
-        sm: "calc(0.5rem - 4px)",
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
         "accordion-down": {
@@ -91,10 +80,15 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "pulse-blue": {
+          "0%, 100%": { boxShadow: "0 0 0 0 rgba(0, 102, 255, 0.4)" },
+          "50%": { boxShadow: "0 0 0 8px rgba(0, 102, 255, 0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "pulse-blue": "pulse-blue 2s ease-in-out infinite",
       },
     },
   },

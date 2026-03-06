@@ -1,113 +1,172 @@
-# Compliance Auditor
+# Veridat by Compliance Core
 
-AI-powered document compliance analysis application built with Next.js, Supabase, and OpenAI/Anthropic.
+**AI-powered CMMC Level 2 compliance document platform for defense contractors.**
 
-## Features
+Generate your System Security Plan (SSP) and Plan of Action & Milestones (POA&M) in hours, not weeks.
 
-- **Document Upload**: Support for PDF, Word documents (.docx), and text files
-- **AI-Powered Analysis**: Automatic compliance risk detection using OpenAI GPT-4 or Anthropic Claude
-- **Risk Detection**: Identifies PII, financial data exposure, GDPR/CCPA issues, security vulnerabilities, and contract risks
-- **User Authentication**: Secure authentication with Supabase Auth
-- **Dashboard**: Overview of all documents and compliance status
-- **Detailed Reports**: Risk flags with severity ratings and actionable recommendations
+---
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS, Shadcn UI
-- **Backend**: Next.js API Routes
-- **Database**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
-- **Authentication**: Supabase Auth
-- **AI Providers**: OpenAI GPT-4, Anthropic Claude
+| Technology | Purpose |
+|---|---|
+| **Next.js 14** (App Router) | Full-stack React framework |
+| **TypeScript** | Type safety |
+| **Tailwind CSS** | Styling (dark theme) |
+| **Supabase** | Database + Authentication |
+| **Stripe** | Subscription billing |
+| **Resend** | Transactional emails |
+| **shadcn/ui** | UI component library |
 
-## Getting Started
+---
 
-### Prerequisites
+## Quick Start
 
-- Node.js 18+
-- npm
-- Supabase account
-- OpenAI API key and/or Anthropic API key
+### 1. Clone and Install
 
-### Quick start (new project setup)
+```bash
+git clone <repo-url>
+cd veridat
+npm install
+```
 
-1. Clone and enter the repository:
-   ```bash
-   git clone <your-repo-url>
-   cd <your-repo-directory>
-   ```
+### 2. Set Up Environment Variables
 
-2. Run the bootstrap script:
-   ```bash
-   bash scripts/bootstrap.sh
-   ```
+```bash
+cp .env.example .env.local
+```
 
-3. Update `.env.local` with real values:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-   OPENAI_API_KEY=your_openai_api_key
-   ANTHROPIC_API_KEY=your_anthropic_api_key
-   ```
+Fill in your keys in `.env.local`:
 
-4. Set up the database by running `supabase/schema.sql` in Supabase SQL Editor.
+| Variable | Where to Get It |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API |
+| `STRIPE_SECRET_KEY` | Stripe Dashboard → Developers → API keys |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe Dashboard → Developers → API keys |
+| `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard → Developers → Webhooks |
+| `STRIPE_STARTER_PRICE_ID` | Create product in Stripe Dashboard |
+| `STRIPE_GROWTH_PRICE_ID` | Create product in Stripe Dashboard |
+| `STRIPE_AGENCY_PRICE_ID` | Create product in Stripe Dashboard |
+| `RESEND_API_KEY` | resend.com → API Keys |
 
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
+### 3. Set Up Supabase Database
 
-6. Open [http://localhost:3000](http://localhost:3000) in your browser.
+1. Go to your Supabase project → SQL Editor
+2. Copy the contents of `supabase/veridat-schema.sql`
+3. Paste and run it in the SQL Editor
+
+This creates all required tables:
+- `profiles` — user profile data
+- `assessments` — CMMC assessment responses and scores
+- `ssp_documents` — generated SSP/POA&M document metadata
+- `subscriptions` — Stripe subscription data
+- `email_logs` — email send history
+
+### 4. Set Up Stripe Products
+
+In the Stripe Dashboard, create 3 products:
+- **Veridat Starter** — $199/month → copy the Price ID to `STRIPE_STARTER_PRICE_ID`
+- **Veridat Growth** — $399/month → copy to `STRIPE_GROWTH_PRICE_ID`
+- **Veridat Agency** — $799/month → copy to `STRIPE_AGENCY_PRICE_ID`
+
+### 5. Set Up Stripe Webhooks (Local Dev)
+
+```bash
+# Install Stripe CLI
+brew install stripe/stripe-cli/stripe
+
+# Listen for webhooks
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+
+Copy the webhook signing secret to `STRIPE_WEBHOOK_SECRET`.
+
+### 6. Run Development Server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+---
 
 ## Project Structure
 
 ```
-.
-├── app/
-│   ├── (auth)/           # Auth pages (login, signup)
-│   ├── (dashboard)/      # Protected dashboard pages
-│   ├── api/              # API routes
-│   └── auth/             # Auth callback handler
-├── components/
-│   ├── ui/               # Shadcn UI components
-│   └── ...               # Custom components
-├── lib/
-│   ├── ai/               # AI provider integrations
-│   ├── parsers/          # Document parsers (PDF, DOCX, TXT)
-│   └── supabase/         # Supabase client configurations
-├── scripts/
-│   └── bootstrap.sh      # First-time setup helper
-├── supabase/
-│   └── schema.sql        # Database schema
-└── types/
-    └── index.ts          # TypeScript type definitions
+/app
+  /(auth)              → Login, signup, reset-password pages
+  /(dashboard)         → Protected routes (require auth)
+    /page.tsx          → Main dashboard
+    /assessment        → CMMC questionnaire (14 steps, 110 controls)
+    /documents         → SSP + POA&M generator
+    /settings          → Account settings
+    /settings/billing  → Stripe billing
+    /admin             → Admin panel (role=admin only)
+  /api
+    /stripe/checkout   → Create Stripe checkout session
+    /webhooks/stripe   → Stripe webhook handler
+    /documents/generate → Generate SSP/POA&M records
+  /page.tsx            → Public landing page
+/components
+  /ui                  → shadcn/ui components
+  /navbar.tsx          → Navigation bar
+/lib
+  /supabase            → Supabase client, server, middleware, service
+  /stripe              → Stripe config and price IDs
+  /email               → Resend email helpers and templates
+  /types               → TypeScript types (assessment, etc.)
+/supabase
+  /veridat-schema.sql  → Complete database schema
 ```
 
-## Usage
+---
 
-1. **Sign Up/Login**: Create an account or sign in
-2. **Upload Documents**: Navigate to Upload and drag & drop your files
-3. **View Analysis**: Documents are automatically analyzed after upload
-4. **Review Risks**: Click on a document to see detailed risk findings
-5. **Configure AI**: Go to Settings to switch between OpenAI and Anthropic
+## Grant Admin Access
 
-## API Routes
+To access the admin panel at `/admin`, run this in Supabase SQL Editor:
 
-- `POST /api/upload` - Upload and process a document
-- `POST /api/analyze` - Trigger AI analysis on a document
-- `GET /api/documents` - List user's documents
-- `DELETE /api/documents?id=<id>` - Delete a document
-- `POST /api/reanalyze` - Re-run analysis on a document
+```sql
+UPDATE profiles SET role = 'admin' WHERE user_id = 'YOUR_USER_UUID';
+```
 
-## Security
+Find your user UUID in Supabase → Authentication → Users.
 
-- Row Level Security (RLS) ensures users can only access their own data
-- Files are stored in private Supabase Storage buckets
-- API keys are kept server-side only
-- Authentication is required for all protected routes
+---
 
-## License
+## Build Phases
 
-MIT
+| Phase | Feature | Status |
+|---|---|---|
+| 1 | Landing page | ✅ Complete |
+| 2 | Authentication (login, signup, reset) | ✅ Complete |
+| 3 | User dashboard | ✅ Complete |
+| 4 | CMMC Assessment (14 domains, 110 controls) | ✅ Complete |
+| 5 | SSP + POA&M document generator | ✅ Complete |
+| 6 | Stripe billing (3 tiers) | ✅ Complete |
+| 7 | Email notifications (Resend) | ✅ Complete |
+| 8 | Admin panel | ✅ Complete |
+
+---
+
+## Deploy to Vercel
+
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel
+
+# Add environment variables in Vercel dashboard
+# Set NEXT_PUBLIC_APP_URL to your production URL
+# Update Stripe webhook to production URL
+```
+
+---
+
+## Support
+
+Questions? Email support@compliancecore.io

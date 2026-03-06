@@ -2,203 +2,158 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { useToast } from '@/components/ui/use-toast'
-import { Separator } from '@/components/ui/separator'
-import { Settings, Bot, Loader2, CheckCircle } from 'lucide-react'
-import type { AIProvider } from '@/types'
+import { Loader2, Save, ChevronRight, Shield, User, CreditCard } from 'lucide-react'
+import Link from 'next/link'
 
 export default function SettingsPage() {
-  const [aiProvider, setAiProvider] = useState<AIProvider>('openai')
+  const { toast } = useToast()
+
+  const [profile, setProfile] = useState({ full_name: '', company_name: '' })
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
-  const { toast } = useToast()
-  const supabase = createClient()
+  const [email, setEmail] = useState('')
 
   useEffect(() => {
-    async function loadSettings() {
-      try {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) return
+    const load = async () => {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
 
-        const { data: settings } = await supabase
-          .from('user_settings')
-          .select('preferred_ai_provider')
-          .eq('user_id', user.id)
-          .single()
+      setEmail(user.email ?? '')
 
-        if (settings?.preferred_ai_provider) {
-          setAiProvider(settings.preferred_ai_provider as AIProvider)
-        }
-      } catch (error) {
-        console.error('Failed to load settings:', error)
-      } finally {
-        setIsLoading(false)
-      }
+      const { data } = await supabase
+        .from('profiles')
+        .select('full_name, company_name')
+        .eq('user_id', user.id)
+        .single()
+
+      if (data) setProfile(data)
+      setIsLoading(false)
     }
-
-    loadSettings()
-  }, [supabase])
+    load()
+  }, [])
 
   const handleSave = async () => {
     setIsSaving(true)
-
     try {
+      const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) throw new Error('Not authenticated')
+      if (!user) return
 
       const { error } = await supabase
-        .from('user_settings')
-        .upsert({
-          user_id: user.id,
-          preferred_ai_provider: aiProvider,
-        }, {
-          onConflict: 'user_id',
+        .from('profiles')
+        .update({
+          full_name: profile.full_name,
+          company_name: profile.company_name,
+          updated_at: new Date().toISOString(),
         })
+        .eq('user_id', user.id)
 
       if (error) throw error
 
-      toast({
-        title: 'Settings saved',
-        description: 'Your AI provider preference has been updated.',
+      await supabase.auth.updateUser({
+        data: { full_name: profile.full_name, company_name: profile.company_name },
       })
-    } catch (error) {
-      toast({
-        title: 'Save failed',
-        description: 'Failed to save settings. Please try again.',
-        variant: 'destructive',
-      })
+
+      toast({ title: 'Settings saved', description: 'Your profile has been updated.' })
+    } catch {
+      toast({ title: 'Error', description: 'Could not save settings.', variant: 'destructive' })
     } finally {
       setIsSaving(false)
     }
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    )
-  }
-
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Settings</h1>
-        <p className="text-muted-foreground mt-1">
-          Manage your account preferences and AI configuration
-        </p>
+        <h1 className="text-2xl font-bold text-white">Settings</h1>
+        <p className="text-slate-400 mt-1">Manage your account and subscription</p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <Bot className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <CardTitle>AI Provider</CardTitle>
-              <CardDescription>
-                Choose which AI model to use for document analysis
-              </CardDescription>
-            </div>
+      {/* Profile */}
+      <div className="bg-[#0d1526] border border-white/8 rounded-xl p-6">
+        <div className="flex items-center gap-2 mb-5">
+          <User className="h-4 w-4 text-blue-400" />
+          <h2 className="font-semibold text-white">Profile</h2>
+        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-4">
+            <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
           </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-3">
-            <Label htmlFor="ai-provider">Preferred AI Provider</Label>
-            <Select value={aiProvider} onValueChange={(v) => setAiProvider(v as AIProvider)}>
-              <SelectTrigger id="ai-provider" className="w-full">
-                <SelectValue placeholder="Select AI provider" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="openai">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">OpenAI GPT-4</span>
-                  </div>
-                </SelectItem>
-                <SelectItem value="anthropic">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">Anthropic Claude</span>
-                  </div>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-sm text-muted-foreground">
-              {aiProvider === 'openai' 
-                ? 'Uses OpenAI GPT-4 Turbo for comprehensive document analysis with structured JSON responses.'
-                : 'Uses Anthropic Claude for detailed compliance analysis with natural language understanding.'}
-            </p>
+        ) : (
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-slate-300 text-sm">Full name</Label>
+              <Input
+                value={profile.full_name}
+                onChange={(e) => setProfile(p => ({ ...p, full_name: e.target.value }))}
+                className="bg-white/5 border-white/10 text-white focus:border-blue-600"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-slate-300 text-sm">Company name</Label>
+              <Input
+                value={profile.company_name}
+                onChange={(e) => setProfile(p => ({ ...p, company_name: e.target.value }))}
+                className="bg-white/5 border-white/10 text-white focus:border-blue-600"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-slate-300 text-sm">Email address</Label>
+              <Input
+                value={email}
+                disabled
+                className="bg-white/3 border-white/8 text-slate-500 cursor-not-allowed"
+              />
+              <p className="text-xs text-slate-500">Contact support to change your email address.</p>
+            </div>
+            <Button
+              onClick={handleSave}
+              disabled={isSaving}
+              className="bg-blue-600 hover:bg-blue-500 text-white"
+            >
+              {isSaving ? (
+                <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saving...</>
+              ) : (
+                <><Save className="mr-2 h-4 w-4" />Save Changes</>
+              )}
+            </Button>
           </div>
+        )}
+      </div>
 
-          <Separator />
-
+      {/* Billing */}
+      <Link href="/settings/billing">
+        <div className="bg-[#0d1526] border border-white/8 rounded-xl p-5 hover:border-blue-800/50 transition-colors cursor-pointer group">
           <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <p className="text-sm font-medium">API Configuration</p>
-              <p className="text-xs text-muted-foreground">
-                API keys are configured securely on the server
-              </p>
+            <div className="flex items-center gap-3">
+              <CreditCard className="h-4 w-4 text-blue-400" />
+              <div>
+                <div className="font-semibold text-white text-sm">Billing & Subscription</div>
+                <div className="text-slate-400 text-xs mt-0.5">Manage your plan and payment method</div>
+              </div>
             </div>
-            <CheckCircle className="h-5 w-5 text-green-500" />
+            <ChevronRight className="h-4 w-4 text-slate-500 group-hover:text-white transition-colors" />
           </div>
+        </div>
+      </Link>
 
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
-              </>
-            ) : (
-              'Save Changes'
-            )}
+      {/* Security */}
+      <div className="bg-[#0d1526] border border-white/8 rounded-xl p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <Shield className="h-4 w-4 text-blue-400" />
+          <h2 className="font-semibold text-white">Security</h2>
+        </div>
+        <Link href="/reset-password">
+          <Button variant="outline" size="sm" className="border-white/10 text-slate-300 hover:text-white">
+            Change Password
           </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>About AI Analysis</CardTitle>
-          <CardDescription>
-            How our AI-powered compliance analysis works
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="p-4 bg-slate-50 rounded-lg">
-              <h4 className="font-medium text-slate-900 mb-2">OpenAI GPT-4</h4>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>Advanced reasoning capabilities</li>
-                <li>Structured JSON output</li>
-                <li>Excellent at document comprehension</li>
-                <li>Fast response times</li>
-              </ul>
-            </div>
-            <div className="p-4 bg-slate-50 rounded-lg">
-              <h4 className="font-medium text-slate-900 mb-2">Anthropic Claude</h4>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>Nuanced understanding</li>
-                <li>Strong safety alignment</li>
-                <li>Detailed explanations</li>
-                <li>Consistent analysis quality</li>
-              </ul>
-            </div>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Both providers analyze your documents for PII, financial data exposure, 
-            GDPR/CCPA compliance issues, security vulnerabilities, and contract risks.
-          </p>
-        </CardContent>
-      </Card>
+        </Link>
+      </div>
     </div>
   )
 }
