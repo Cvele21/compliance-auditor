@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 10 15 30;
+  --card: 13 21 38;
+  --foreground: 255 255 255;
+  --muted: 148 163 184;
+  --primary: 0 102 255;
+  --border: 30 41 59;
+  --radius: 0.5rem;
+}
+
+body {
+  background-color: rgb(var(--background));
+  color: rgb(var(--foreground));
+}
+
+@layer utilities {
+  .card-bg {
+    background-color: rgb(var(--card));
+  }
+
+  .text-muted {
+    color: rgb(var(--muted));
+  }
+}
